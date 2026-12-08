@@ -57,6 +57,17 @@ export function applyTileLayer(map: LeafletMap, cfg: TilesConfig, existingLayer:
   return { layer, url: cfg.url };
 }
 
+const HTML_ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+
+/**
+ * Escapes text for use in HTML content or a quoted attribute. Leaflet popups are
+ * built as HTML strings, outside Svelte's automatic escaping, so every value that
+ * comes from the BMLT server must go through this.
+ */
+export function escapeHtml(value: string | null | undefined): string {
+  return String(value ?? '').replace(/[&<>"']/g, (c) => HTML_ESCAPES[c] ?? c);
+}
+
 export function buildDirectionsLinkHtml(url: string, label: string, marginTop = '8px'): string {
-  return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="bmlt-btn-secondary" style="margin-top:${marginTop};display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;font-size:14px;border-radius:8px;border:1px solid;text-decoration:none;font-family:inherit;width:100%;box-sizing:border-box;font-weight:500">${label}</a>`;
+  return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="bmlt-btn-secondary" style="margin-top:${marginTop};display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;font-size:14px;border-radius:8px;border:1px solid;text-decoration:none;font-family:inherit;width:100%;box-sizing:border-box;font-weight:500">${escapeHtml(label)}</a>`;
 }

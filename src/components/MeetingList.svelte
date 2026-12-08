@@ -81,9 +81,9 @@
 
 {#snippet venueBadges(meeting: ProcessedMeeting)}
   {#if meeting.isInPerson}
-    <span class="bmlt-badge-in-person inline-flex items-center gap-1.5 rounded-lg bg-green-100 px-3 py-1.5 text-sm font-medium text-green-700">
+    <span class="bmlt-badge-in-person inline-flex max-w-full items-center gap-1.5 rounded-lg bg-green-100 px-3 py-1.5 text-sm font-medium text-green-700">
       <Icon name="map-pin-outline" class="h-4 w-4 shrink-0" />
-      <span class="break-words">{formatShortAddress(meeting) || meeting.location_text}</span>
+      <span class="min-w-0 break-words">{formatShortAddress(meeting) || meeting.location_text}</span>
     </span>
   {/if}
   {#if meeting.isVirtual}

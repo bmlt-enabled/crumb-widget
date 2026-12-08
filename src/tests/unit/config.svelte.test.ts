@@ -504,6 +504,55 @@ describe('initConfig', () => {
     });
   });
 
+  describe('geolocationOnLoad', () => {
+    const aggregator = 'https://aggregator.bmltenabled.org/main_server/';
+
+    test('defaults to true', () => {
+      initConfig(makeElement());
+      expect(config.geolocationOnLoad).toBe(true);
+    });
+
+    test('the attribute overrides CrumbWidgetConfig', () => {
+      window.CrumbWidgetConfig = { geolocation: true, geolocationOnLoad: true };
+      initConfig(makeElement({ 'data-geolocation-on-load': 'false' }));
+      expect(config.geolocationOnLoad).toBe(false);
+    });
+
+    test('false is refused on the aggregator without a service body', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      initConfig(makeElement({ 'data-server': aggregator, 'data-geolocation-on-load': 'false' }));
+      expect(config.geolocationOnLoad).toBe(true);
+      expect(warn).toHaveBeenCalled();
+      warn.mockRestore();
+    });
+
+    test('false is accepted on the aggregator with a service body', () => {
+      initConfig(makeElement({ 'data-server': aggregator, 'data-service-body': '1', 'data-geolocation': 'true', 'data-geolocation-on-load': 'false' }));
+      expect(config.geolocationOnLoad).toBe(false);
+    });
+  });
+
+  describe('addressFormat', () => {
+    test('is unset by default', () => {
+      initConfig(makeElement());
+      expect(config.addressFormat).toBeUndefined();
+    });
+
+    test('the attribute overrides CrumbWidgetConfig', () => {
+      window.CrumbWidgetConfig = { addressFormat: '{city}' };
+      initConfig(makeElement({ 'data-address-format': '{postal_code} {city}' }));
+      expect(config.addressFormat).toBe('{postal_code} {city}');
+    });
+
+    test.each(['no tokens', '{street}, {zip}'])('rejects %s', (value) => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      initConfig(makeElement({ 'data-address-format': value }));
+      expect(config.addressFormat).toBeUndefined();
+      expect(warn).toHaveBeenCalled();
+      warn.mockRestore();
+    });
+  });
+
   describe('defaultDay', () => {
     test('defaults to undefined', () => {
       initConfig(makeElement());

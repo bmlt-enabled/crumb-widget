@@ -56,6 +56,12 @@ describe('mountCrumbWidget', () => {
     expect(config.defaultDay).toBe('today');
   });
 
+  test('geolocationOnLoad and addressFormat flow through', () => {
+    mountCrumbWidget(el, { serverUrl: 'https://bmlt.example.org/main_server/', geolocation: true, geolocationOnLoad: false, addressFormat: '{postal_code} {city}' });
+    expect(config.geolocationOnLoad).toBe(false);
+    expect(config.addressFormat).toBe('{postal_code} {city}');
+  });
+
   test('virtual option forces list view and disables geolocation', () => {
     mountCrumbWidget(el, { serverUrl: 'https://aggregator.bmltenabled.org/main_server/', virtual: true, view: 'map', geolocation: true });
     expect(config.virtual).toBe(true);

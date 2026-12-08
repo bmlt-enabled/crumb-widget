@@ -1987,6 +1987,15 @@
                 </td>
               </tr>
               <tr>
+                <td>data-geolocation-on-load</td>
+                <td><span class="badge badge-optional" data-i18n="badge.optional">Optional</span></td>
+                <td data-i18n-html="attributes.geolocationOnLoad">
+                  Ask for the visitor's location as soon as the page loads, when <code>geolocation</code> is on. Set to <code>false</code> to load the full meeting list
+                  first and ask only when the visitor uses <strong>Near Me</strong>. Ignored on the aggregator with no service body. Takes precedence over
+                  <code>CrumbWidgetConfig.geolocationOnLoad</code>. Default: <code>true</code>.
+                </td>
+              </tr>
+              <tr>
                 <td>data-virtual</td>
                 <td><span class="badge badge-optional" data-i18n="badge.optional">Optional</span></td>
                 <td data-i18n-html="attributes.virtual">
@@ -2004,6 +2013,16 @@
                   Pre-select a weekday filter on load. <code>"today"</code> opens the list showing only the visitor's current day; the day chip can be cleared to show every day. Ignored in Virtual
                   Finder mode, which already loads one day at a time. Takes precedence over <code>CrumbWidgetConfig.defaultDay</code>. Default: unset (all days). <br /><em>Values:</em>
                   <code>"today"</code>
+                </td>
+              </tr>
+              <tr>
+                <td>data-address-format</td>
+                <td><span class="badge badge-optional" data-i18n="badge.optional">Optional</span></td>
+                <td data-i18n-html="attributes.addressFormat">
+                  Template for the full address on the meeting detail page, e.g. <code>{street}, {postal_code} {city} ({sub_province})</code>. Tokens:
+                  <code>{street}</code>, <code>{city}</code>, <code>{sub_province}</code>, <code>{province}</code>, <code>{postal_code}</code>. Empty fields are dropped
+                  along with leftover commas and brackets. Takes precedence over <code>CrumbWidgetConfig.addressFormat</code>. Default: <code>{street}, {city},
+                  {province}, {postal_code}</code>.
                 </td>
               </tr>
               <tr>
@@ -2233,6 +2252,25 @@
                 <td data-i18n-html="globalConfig.row.defaultDay">
                   Pre-select a weekday filter on load. <code>'today'</code> opens the list showing only the visitor's current day; the day chip can be cleared to show every day. Ignored in Virtual
                   Finder mode. Equivalent to the <code>data-default-day</code> attribute (the attribute takes precedence). Default: unset (all days).
+                </td>
+              </tr>
+              <tr>
+                <td>geolocationOnLoad</td>
+                <td><code>boolean</code></td>
+                <td data-i18n-html="globalConfig.row.geolocationOnLoad">
+                  Ask for the visitor's location as soon as the page loads, when <code>geolocation</code> is on. Set to <code>false</code> to load the full meeting list
+                  first and ask only when the visitor uses <strong>Near Me</strong>. Ignored on the aggregator with no service body. Equivalent to the
+                  <code>data-geolocation-on-load</code> attribute (the attribute takes precedence). Default: <code>true</code>.
+                </td>
+              </tr>
+              <tr>
+                <td>addressFormat</td>
+                <td><code>string</code></td>
+                <td data-i18n-html="globalConfig.row.addressFormat">
+                  Template for the full address on the meeting detail page, e.g. <code>{street}, {postal_code} {city} ({sub_province})</code>. Tokens:
+                  <code>{street}</code>, <code>{city}</code>, <code>{sub_province}</code>, <code>{province}</code>, <code>{postal_code}</code>. Empty fields are dropped
+                  along with leftover commas and brackets. Equivalent to the <code>data-address-format</code> attribute (the attribute takes precedence). Default:
+                  <code>{street}, {city}, {province}, {postal_code}</code>.
                 </td>
               </tr>
               <tr>

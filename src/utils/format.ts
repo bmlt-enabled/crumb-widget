@@ -73,7 +73,35 @@ export function getTimeOfDay(timeStr: string): 'morning' | 'afternoon' | 'evenin
   return 'night';
 }
 
-export function formatAddress(meeting: Meeting): string {
+/** Tokens accepted by the `addressFormat` template, mapped to their BMLT fields. */
+export const ADDRESS_TOKENS = {
+  street: 'location_street',
+  city: 'location_municipality',
+  sub_province: 'location_sub_province',
+  province: 'location_province',
+  postal_code: 'location_postal_code_1'
+} as const satisfies Record<string, keyof Meeting>;
+
+function applyAddressTemplate(meeting: Meeting, template: string): string {
+  let hasValue = false;
+  const filled = template.replace(/\{(\w+)\}/g, (match, token: string) => {
+    if (!Object.hasOwn(ADDRESS_TOKENS, token)) return match;
+    const value = (meeting[ADDRESS_TOKENS[token as keyof typeof ADDRESS_TOKENS]] ?? '').trim();
+    if (value) hasValue = true;
+    return value;
+  });
+  if (!hasValue) return '';
+  // Tidy up what empty tokens leave behind: "()", doubled or dangling separators.
+  return filled
+    .replace(/\(\s*\)|\[\s*\]/g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/ ?,(?: ?,)*/g, ',')
+    .replace(/^[\s,–-]+|[\s,–-]+$/g, '');
+}
+
+export function formatAddress(meeting: Meeting, template?: string): string {
+  const templated = template ? applyAddressTemplate(meeting, template) : '';
+  if (templated) return templated;
   const parts: string[] = [];
   if (meeting.location_street) parts.push(meeting.location_street);
   if (meeting.location_municipality) parts.push(meeting.location_municipality);
@@ -242,6 +270,9 @@ export function filterMeetings(meetings: ProcessedMeeting[], filters: FilterStat
         m.meeting_name.toLowerCase().includes(q) ||
         m.formattedAddress.toLowerCase().includes(q) ||
         m.location_municipality?.toLowerCase().includes(q) ||
+        // Matched directly because a custom addressFormat may leave them out of formattedAddress.
+        m.location_province?.toLowerCase().includes(q) ||
+        m.location_postal_code_1?.toLowerCase().includes(q) ||
         m.location_text?.toLowerCase().includes(q) ||
         m.comments?.toLowerCase().includes(q)
     );

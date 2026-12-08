@@ -7,6 +7,7 @@ import {
   parseFormatIds,
   parseFormatKeys,
   parseServiceBodyIds,
+  validAddressFormat,
   validBoolean,
   validColumns,
   validDarkMode,
@@ -14,6 +15,7 @@ import {
   validDistanceOptions,
   validDistanceUnit,
   validFormatKeys,
+  validGeolocationOnLoad,
   validHeight,
   validLanguage,
   validNonNegative,
@@ -30,6 +32,7 @@ export const CONFIG_DEFAULTS = {
   view: 'list',
   columns: ALL_COLUMNS,
   geolocation: false,
+  geolocationOnLoad: true,
   geoApiApplication: 'crumb-widget',
   geoApiUrl: 'https://geo.aws.bmlt.app',
   geolocationRadius: -50,
@@ -119,6 +122,12 @@ export function initConfig(el: HTMLElement): void {
   // typed-location search are forced off (like the custom-query path).
   const geolocationAttr = el.getAttribute('data-geolocation');
   config.geolocation = !config.query && !config.virtual && validBoolean('geolocation', geolocationAttr ?? globalCfg.geolocation, isAggregator && config.serviceBodyIds.length === 0);
+  // data-geolocation-on-load overrides CrumbWidgetConfig.geolocationOnLoad
+  config.geolocationOnLoad = validGeolocationOnLoad(
+    el.getAttribute('data-geolocation-on-load') ?? globalCfg.geolocationOnLoad,
+    CONFIG_DEFAULTS.geolocationOnLoad,
+    config.geolocation && isAggregator && config.serviceBodyIds.length === 0
+  );
   const geolocationRadiusAttr = el.getAttribute('data-geolocation-radius');
   config.geolocationRadius = validRadius('geolocationRadius', geolocationRadiusAttr != null ? parseFloat(geolocationRadiusAttr) : globalCfg.geolocationRadius, CONFIG_DEFAULTS.geolocationRadius);
   // Optional BMLT geocoding service (https://geo.aws.bmlt.app). A key opts the typed-location
@@ -154,6 +163,8 @@ export function initConfig(el: HTMLElement): void {
   config.updateUrl = validUpdateUrl(el.getAttribute('data-update-url') ?? globalCfg.updateUrl);
   // data-default-day overrides CrumbWidgetConfig.defaultDay
   config.defaultDay = validDefaultDay(el.getAttribute('data-default-day') ?? globalCfg.defaultDay);
+  // data-address-format overrides CrumbWidgetConfig.addressFormat
+  config.addressFormat = validAddressFormat(el.getAttribute('data-address-format') ?? globalCfg.addressFormat);
 
   const explicitLanguage = validLanguage(el.getAttribute('data-language') ?? globalCfg.language, SUPPORTED_LANGUAGES);
   const language = explicitLanguage ?? (typeof navigator !== 'undefined' ? navigator.language : 'en');

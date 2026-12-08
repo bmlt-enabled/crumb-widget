@@ -3,7 +3,7 @@ import '@testing-library/jest-dom/vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
 import App from '@/App.svelte';
 import type { AppConfig, ProcessedMeeting } from '@/types/index';
-import { dataState, loadVirtualData } from '@stores/data.svelte';
+import { dataState, loadData, loadVirtualData } from '@stores/data.svelte';
 import { uiState, resetFilters } from '@stores/ui.svelte';
 import { config } from '@stores/config.svelte';
 
@@ -45,6 +45,7 @@ const baseConfig: AppConfig = {
   containerId: 'crumb-widget',
   columns: ['time', 'name', 'location', 'address'],
   geolocation: false,
+  geolocationOnLoad: true,
   geoApiApplication: 'crumb-widget',
   geoApiUrl: 'https://geo.aws.bmlt.app',
   geolocationRadius: 75,
@@ -102,6 +103,7 @@ beforeEach(() => {
   uiState.userLocation = undefined;
   uiState.geoRadius = 0;
   config.geolocation = false;
+  config.geolocationOnLoad = true;
   config.virtual = false;
   config.serviceBodyIds = [];
   config.serverUrl = 'https://test.example.org/main_server';
@@ -388,6 +390,23 @@ describe('geolocation button', () => {
     await fireEvent.click(screen.getByText('Anywhere'));
     await fireEvent.click(screen.getByText('75 mi'));
     await waitFor(() => expect(screen.getByLabelText('Clear location filter')).toBeInTheDocument());
+  });
+
+  test('without a service body, Anywhere restores the full list when geolocationOnLoad is false', async () => {
+    config.serviceBodyIds = [];
+    config.geolocationOnLoad = false;
+    mockGetCurrentPosition.mockImplementation((success: PositionCallback) => {
+      success({ coords: { latitude: 34.05, longitude: -118.24, accuracy: 10 } } as GeolocationPosition);
+    });
+    render(App, { props: { config: baseConfig } });
+    await fireEvent.click(screen.getByText('Anywhere'));
+    await fireEvent.click(screen.getByText('75 mi'));
+    await waitFor(() => expect(uiState.geoActive).toBe(true));
+    vi.mocked(loadData).mockClear();
+    await fireEvent.click(screen.getByText(/Near Me ·/));
+    await fireEvent.click(screen.getByText('Anywhere'));
+    expect(uiState.geoActive).toBe(false);
+    expect(vi.mocked(loadData)).toHaveBeenCalledWith(config.serverUrl, []);
   });
 
   test('clicking X clear button deactivates geo', async () => {

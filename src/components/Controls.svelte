@@ -175,6 +175,9 @@
     return [...names].sort((a, b) => a.localeCompare(b));
   });
   const showServiceBodyFilter = $derived(config.columns.includes('service_body') && availableServiceBodies.length > 1);
+  // "Anywhere" reloads the full meeting list, so it's only offered where that list is
+  // bounded (a service body) or is what the embedder loads on page load anyway.
+  const canClearGeo = $derived(config.serviceBodyIds.length > 0 || !config.geolocationOnLoad);
   const showViewToggle = $derived(!config.virtual && config.view !== 'both' && (hasMapMeetings || uiState.view === 'map' || uiState.geoActive));
 
   let showDayDropdown = $state(false);
@@ -314,6 +317,15 @@
 
 <svelte:window onclick={handleWindowClick} />
 
+<!-- One line tall and bottom-aligned: when the icon and label don't fit side by side
+     (longer languages on phones), the icon wraps onto a clipped line above the label. -->
+{#snippet toggleLabel(icon: 'filter' | 'map', label: string)}
+  <span class="flex h-lh flex-wrap content-end items-center justify-center gap-x-1.5 overflow-hidden md:flex-nowrap">
+    <Icon name={icon} class="h-4 w-4 shrink-0" />
+    <span class="whitespace-nowrap">{label}</span>
+  </span>
+{/snippet}
+
 <div class="bmlt-controls relative border-b border-gray-200 bg-white px-3 py-3">
   <div class="grid grid-cols-2 gap-2 md:flex md:flex-nowrap md:items-center">
     <!-- Search -->
@@ -446,7 +458,7 @@
             {/if}
           </button>
           <!-- X to clear (only when active and can deactivate) -->
-          {#if uiState.geoActive && config.serviceBodyIds.length > 0}
+          {#if uiState.geoActive && canClearGeo}
             <button
               onclick={(e) => {
                 e.stopPropagation();
@@ -463,7 +475,7 @@
         <!-- Distance dropdown -->
         {#if showGeoDropdown}
           <div class="absolute top-full left-0 z-[1001] mt-1 w-full min-w-[144px] overflow-hidden rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
-            {#if config.serviceBodyIds.length > 0}
+            {#if canClearGeo}
               <button
                 onclick={() => {
                   showGeoDropdown = false;
@@ -670,23 +682,21 @@
       <div class="flex rounded-lg border border-gray-300 bg-white md:ml-auto md:flex-none">
         <button
           onclick={() => setView('list')}
-          class="flex flex-1 items-center justify-center gap-1.5 rounded-s-lg px-3 py-2.5 text-sm font-medium transition-colors {uiState.view === 'list'
+          class="flex flex-1 items-center justify-center rounded-s-lg px-2 py-2.5 text-sm font-medium transition-colors md:px-3 {uiState.view === 'list'
             ? 'bmlt-btn-primary bg-blue-600 text-white'
             : 'text-gray-700 hover:bg-gray-50'}"
           title={$t.listView}
         >
-          <Icon name="filter" class="h-4 w-4" />
-          {$t.list}
+          {@render toggleLabel('filter', $t.list)}
         </button>
         <button
           onclick={() => setView('map')}
-          class="flex flex-1 items-center justify-center gap-1.5 rounded-e-lg px-3 py-2.5 text-sm font-medium transition-colors {uiState.view === 'map'
+          class="flex flex-1 items-center justify-center rounded-e-lg px-2 py-2.5 text-sm font-medium transition-colors md:px-3 {uiState.view === 'map'
             ? 'bmlt-btn-primary bg-blue-600 text-white'
             : 'text-gray-700 hover:bg-gray-50'}"
           title={$t.mapView}
         >
-          <Icon name="map" class="h-4 w-4" />
-          {$t.map}
+          {@render toggleLabel('map', $t.map)}
         </button>
       </div>
     {/if}

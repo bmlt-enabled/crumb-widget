@@ -1,4 +1,5 @@
 import type { Column, ViewType } from '@/types';
+import { ADDRESS_TOKENS } from '@utils/format';
 
 const PREFIX = '[crumb-widget]';
 const VIEWS: readonly ViewType[] = ['list', 'map', 'both'];
@@ -95,6 +96,30 @@ export function validBoolean(field: string, value: unknown, fallback: boolean): 
   if (value === '0' || value === 'false') return false;
   warn(field, value, 'a boolean', fallback);
   return fallback;
+}
+
+/**
+ * Validates `geolocationOnLoad`. Skipping the location request means loading the
+ * full meeting list, so `false` is refused where that list is worldwide (the
+ * aggregator with no service body).
+ */
+export function validGeolocationOnLoad(value: unknown, fallback: boolean, isUnscopedAggregator: boolean): boolean {
+  const onLoad = validBoolean('geolocationOnLoad', value, fallback);
+  if (!onLoad && isUnscopedAggregator) {
+    warn('geolocationOnLoad', value, 'true on the aggregator unless a service body is set', true);
+    return true;
+  }
+  return onLoad;
+}
+
+/** Validates the `addressFormat` template: at least one token, and only known ones. */
+export function validAddressFormat(value: unknown): string | undefined {
+  if (value == null || value === '') return undefined;
+  const tokens = typeof value === 'string' ? [...value.matchAll(/\{(\w+)\}/g)].map((m) => m[1] ?? '') : [];
+  if (tokens.length > 0 && tokens.every((token) => Object.hasOwn(ADDRESS_TOKENS, token))) return value as string;
+  const known = Object.keys(ADDRESS_TOKENS).map((token) => `{${token}}`);
+  warn('addressFormat', value, `a template using only ${known.join(', ')}`, undefined);
+  return undefined;
 }
 
 /**

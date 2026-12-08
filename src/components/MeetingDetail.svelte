@@ -21,7 +21,7 @@
   } from '@utils/format';
   import { getServiceBodyUpdateUrl } from '@stores/data.svelte';
   import { DEFAULT_LOCATION_MARKER, buildMarkerIcon } from '@utils/markers';
-  import { observeMapResize, buildDirectionsLinkHtml, resolveTileConfig, applyTileLayer } from '@utils/mapUtils';
+  import { observeMapResize, buildDirectionsLinkHtml, escapeHtml, resolveTileConfig, applyTileLayer } from '@utils/mapUtils';
   import { t } from '@stores/localization';
   import Icon from '@components/Icon.svelte';
 
@@ -90,8 +90,8 @@
     }
 
     const popupHtml = `<div style="min-width:180px;max-width:240px;word-break:break-word;white-space:normal">
-      ${meeting.location_text ? `<strong style="display:block;font-size:16px;color:var(--bmlt-text);margin:0 0 6px">${meeting.location_text}</strong>` : ''}
-      <p style="font-size:14px;color:var(--bmlt-text-secondary);margin:0 0 8px">${meeting.formattedAddress}</p>
+      ${meeting.location_text ? `<strong style="display:block;font-size:16px;color:var(--bmlt-text);margin:0 0 6px">${escapeHtml(meeting.location_text)}</strong>` : ''}
+      <p style="font-size:14px;color:var(--bmlt-text-secondary);margin:0 0 8px">${escapeHtml(meeting.formattedAddress)}</p>
       ${buildDirectionsLinkHtml(getDirectionsUrl(meeting), $t.getDirections, '4px')}
     </div>`;
 

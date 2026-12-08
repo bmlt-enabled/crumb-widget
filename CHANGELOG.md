@@ -1,3 +1,12 @@
+## 1.7.0 (December 7, 2026)
+
+- **`geolocationOnLoad`** — new config option and `data-geolocation-on-load` attribute. Set to `false` (with `geolocation: true`) to load the full meeting list first and ask for the visitor's location only when they use Near Me; "Anywhere" then returns to the full list, even with no service body set. Ignored on the aggregator with no service body, where the full list is worldwide. Defaults to `true`, so existing embeds are unaffected
+- **`addressFormat`** — new config option and `data-address-format` attribute set the order of the full address on the meeting detail page, e.g. `{street}, {postal_code} {city} ({sub_province})` → `Via Liguria 13, 50145 Firenze (FI)`. Tokens: `{street}`, `{city}`, `{sub_province}`, `{province}`, `{postal_code}`. Empty fields are dropped along with leftover commas and brackets. Text search still matches the province and postal code when the template omits them
+- **Escape server data in map popups** — meeting names, venues, addresses, times, and directions links were inserted into popup HTML unescaped, so markup in BMLT data could run in the page. Any HTML in those fields now shows as plain text, as it already did in the list and detail views
+- **Fix addresses cut off on phones** — host themes that set `white-space: nowrap` on buttons stopped the mobile meeting cards from wrapping. Long unbroken addresses now wrap too
+- **Fix List/Map toggle overflowing on phones** — longer labels (e.g. Italian "Elenco" / "Mappa") pushed the toggle past the widget's edge. The icons now drop out when they don't fit beside the label
+- **Translations** — updated Italian wording from NA Italia ("In presenza", "Online", "Struttura di servizio", "Distanza"), and translated the distance column heading in German and Spanish
+
 ## 1.6.4 (October 31, 2026)
 
 - **Optional geocoding via geo.aws.bmlt.app** — set `data-geo-api-key="geo_…"` (optionally `data-geo-api-application` / `data-geo-api-url`) to geocode the typed-location search through the cached, Google-backed [BMLT geocoding service](https://geo.aws.bmlt.app) instead of Nominatim. No key = Nominatim as before

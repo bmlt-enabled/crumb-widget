@@ -38,7 +38,7 @@ export const esTranslations = {
   location: 'Lugar',
   address: 'Dirección',
   serviceBody: 'Cuerpo de servicio',
-  distance: 'Distance',
+  distance: 'Distancia',
   onlineMeeting: 'Reunión en línea',
   showing: 'Mostrando',
   meeting: 'reunión',

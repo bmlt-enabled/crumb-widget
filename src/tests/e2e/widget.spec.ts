@@ -100,6 +100,48 @@ test.describe('Widget — meeting list', () => {
     await expect(meetingCell(page, 'Friday Online Group')).toBeVisible();
   });
 
+  test('long addresses wrap on phones even when the host theme sets nowrap on buttons', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 760 });
+    const streets = ["Vicolo dell'Angelo Custode numero 7, secondo piano", 'Viadellecavedipietralatasenzaspazinelnome81'];
+    await page.route('https://bmlt.e2e.test/**', (route) => route.fulfill({ json: { meetings: streets.map((location_street, i) => ({ ...MEETINGS[i], location_street })), formats: FORMATS } }));
+    await page.goto('/src/tests/e2e/fixture.html');
+    await page.addStyleTag({ content: 'button { white-space: nowrap; }' });
+    const badges = page.locator('button.bmlt-row .bmlt-badge-in-person');
+    await expect(badges).toHaveCount(2, { timeout: 15000 });
+    const widget = (await page.locator('.crumb-widget').boundingBox())!;
+    for (const badge of await badges.all()) {
+      await badge.scrollIntoViewIfNeeded();
+      const box = (await badge.boundingBox())!;
+      expect(box.x + box.width).toBeLessThanOrEqual(widget.x + widget.width);
+    }
+  });
+
+  for (const language of ['en', 'it', 'fi', 'ru']) {
+    test(`List/Map toggle fits inside the widget on phones (${language})`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 760 });
+      await mockBmltApi(page);
+      await page.addInitScript((lang) => {
+        new MutationObserver(() => document.getElementById('crumb-widget')?.setAttribute('data-language', lang)).observe(document, { childList: true, subtree: true });
+      }, language);
+      await page.goto('/src/tests/e2e/fixture.html');
+      const mapButton = page.locator('.bmlt-controls button.rounded-e-lg');
+      await expect(mapButton).toBeVisible({ timeout: 15000 });
+      const controls = (await page.locator('.bmlt-controls').boundingBox())!;
+      const button = (await mapButton.boundingBox())!;
+      const label = (await mapButton.locator('span span').boundingBox())!;
+      expect(button.x + button.width).toBeLessThanOrEqual(controls.x + controls.width);
+      // The label stays inside the button, not clipped or pushed out of view.
+      expect(label.x + label.width).toBeLessThanOrEqual(button.x + button.width);
+      expect(label.y).toBeGreaterThanOrEqual(button.y);
+      expect(label.y + label.height).toBeLessThanOrEqual(button.y + button.height);
+
+      // With room to spare on desktop, both icons show (neither is wrapped out of the label's line).
+      await page.setViewportSize({ width: 1100, height: 760 });
+      const icon = (await mapButton.locator('svg').boundingBox())!;
+      expect(icon.y).toBeGreaterThanOrEqual((await mapButton.locator('span span').boundingBox())!.y);
+    });
+  }
+
   test('shows meeting count in footer', async ({ page }) => {
     await loadWidget(page);
     await expect(page.getByText(/Showing\s+3\s+meetings/)).toBeVisible();

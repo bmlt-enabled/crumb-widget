@@ -46,6 +46,8 @@ export interface AppConfig {
   columns: Column[];
   /** Whether to show "Near Me" + typed-location search. */
   geolocation: boolean;
+  /** Whether to request the visitor's location on page load when `geolocation` is on. */
+  geolocationOnLoad: boolean;
   /**
    * Optional API key for the BMLT geocoding service (https://geo.aws.bmlt.app).
    * When set, the typed-location search geocodes addresses through that service
@@ -89,6 +91,8 @@ export interface AppConfig {
   virtual: boolean;
   /** Weekday filter pre-selected on load. `'today'` selects the viewer's current day. */
   defaultDay?: 'today';
+  /** Template for the full address (see {@link CrumbWidgetConfig.addressFormat}). */
+  addressFormat?: string;
 }
 
 /**
@@ -206,6 +210,15 @@ export interface CrumbWidgetConfig {
   /** Show Near Me + typed location search. Geocoding uses Nominatim unless {@link CrumbWidgetConfig.geoApi} is set. Defaults to true on the unconstrained aggregator. */
   geolocation?: boolean;
   /**
+   * Request the visitor's location as soon as the page loads. Only matters when
+   * `geolocation` is on. Set to `false` to load the full meeting list first and
+   * ask for the location only when the visitor uses Near Me. Ignored on the
+   * aggregator with no service body, where the full list is worldwide.
+   * Equivalent to the `data-geolocation-on-load` attribute (the attribute takes
+   * precedence). Defaults to `true`.
+   */
+  geolocationOnLoad?: boolean;
+  /**
    * Opt the typed-location search into the BMLT geocoding service
    * (https://geo.aws.bmlt.app) instead of Nominatim. Only takes effect when a
    * `key` is provided (register for one at geo.aws.bmlt.app). The key is sent
@@ -305,6 +318,16 @@ export interface CrumbWidgetConfig {
    * attribute takes precedence). Defaults to unset (all days).
    */
   defaultDay?: 'today';
+  /**
+   * Template for the full address shown on the meeting detail page. Tokens:
+   * `{street}`, `{city}`, `{sub_province}`, `{province}`, `{postal_code}`. Empty
+   * fields are dropped along with their leftover commas and brackets. Equivalent
+   * to the `data-address-format` attribute (the attribute takes precedence).
+   * Defaults to `"{street}, {city}, {province}, {postal_code}"`.
+   *
+   * @example "{street}, {postal_code} {city} ({sub_province})"
+   */
+  addressFormat?: string;
   /** Map-related overrides (tile layers, custom markers). */
   map?: {
     /** Light-mode tile layer override. */

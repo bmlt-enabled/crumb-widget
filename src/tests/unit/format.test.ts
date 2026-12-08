@@ -118,6 +118,38 @@ describe('formatAddress', () => {
   test('returns empty string when no data', () => {
     expect(formatAddress(makeMeeting())).toBe('');
   });
+
+  describe('with a template', () => {
+    const template = '{street}, {postal_code} {city} ({sub_province})';
+    const full = {
+      location_street: 'Via Liguria 13',
+      location_municipality: 'Firenze',
+      location_sub_province: 'FI',
+      location_province: 'Toscana',
+      location_postal_code_1: '50145'
+    };
+
+    test('fills every token', () => {
+      expect(formatAddress(makeMeeting(full), template)).toBe('Via Liguria 13, 50145 Firenze (FI)');
+    });
+
+    test.each([
+      [{ location_sub_province: '' }, 'Via Liguria 13, 50145 Firenze'],
+      [{ location_postal_code_1: undefined }, 'Via Liguria 13, Firenze (FI)'],
+      [{ location_street: '' }, '50145 Firenze (FI)'],
+      [{ location_municipality: '', location_postal_code_1: '', location_sub_province: '' }, 'Via Liguria 13']
+    ])('leaves no stray punctuation when %o', (missing, expected) => {
+      expect(formatAddress(makeMeeting({ ...full, ...missing }), template)).toBe(expected);
+    });
+
+    test('collapses separators around an empty middle token', () => {
+      expect(formatAddress(makeMeeting({ ...full, location_municipality: '' }), '{street}, {city}, {province}')).toBe('Via Liguria 13, Toscana');
+    });
+
+    test('falls back to location_text when there is no address', () => {
+      expect(formatAddress(makeMeeting({ location_text: 'Centro' }), template)).toBe('Centro');
+    });
+  });
 });
 
 describe('sortMeetings', () => {
@@ -602,6 +634,13 @@ describe('filterMeetings format filter (name-based, aggregator-safe)', () => {
   const a = withFormats('a', [{ id: '10', name: 'Ask-It-Basket' }]);
   const b = withFormats('b', [{ id: '20', name: 'Ask-It-Basket' }]);
   const c = withFormats('c', [{ id: '30', name: 'Basic Text' }]);
+
+  test('search finds the region and postal code even when the formatted address omits them', () => {
+    const m = { ...a, formattedAddress: 'Via Liguria 13, Firenze', location_province: 'Toscana', location_postal_code_1: '50145' };
+    expect(filterMeetings([m], { ...base, search: 'toscana' })).toHaveLength(1);
+    expect(filterMeetings([m], { ...base, search: '50145' })).toHaveLength(1);
+    expect(filterMeetings([m], { ...base, search: 'lazio' })).toHaveLength(0);
+  });
 
   test('selecting one server copy matches every same-named format across servers', () => {
     const result = filterMeetings([a, b, c], { ...base, formatIds: ['10'] });

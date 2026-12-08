@@ -64,6 +64,7 @@ const baseConfig: AppConfig = {
   containerId: 'crumb-widget',
   columns: ['time', 'name', 'location', 'address'],
   geolocation: false,
+  geolocationOnLoad: true,
   geoApiApplication: 'crumb-widget',
   geoApiUrl: 'https://geo.aws.bmlt.app',
   geolocationRadius: 75,
@@ -785,6 +786,15 @@ describe('geolocation', () => {
     mockGeo((success) => success({ coords: { latitude: 35.1, longitude: -80.2 } } as GeolocationPosition));
     render(App, { props: { config: geoConfig } });
     await waitFor(() => expect(vi.mocked(loadDataByCoordinates)).toHaveBeenCalledWith(geoConfig.serverUrl, 35.1, -80.2, geoConfig.geolocationRadius));
+  });
+
+  test('geolocationOnLoad: false loads the full list without asking for location', async () => {
+    const getCurrentPosition = vi.fn();
+    Object.defineProperty(navigator, 'geolocation', { value: { getCurrentPosition }, configurable: true });
+    vi.mocked(loadData).mockClear();
+    render(App, { props: { config: { ...geoConfig, geolocationOnLoad: false } } });
+    await waitFor(() => expect(vi.mocked(loadData)).toHaveBeenCalledWith(geoConfig.serverUrl, []));
+    expect(getCurrentPosition).not.toHaveBeenCalled();
   });
 
   test('sets geoActive on success', async () => {

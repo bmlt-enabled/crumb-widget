@@ -38,7 +38,7 @@ export const deTranslations = {
   location: 'Ort',
   address: 'Adresse',
   serviceBody: 'Dienstbereich',
-  distance: 'Distance',
+  distance: 'Entfernung',
   onlineMeeting: 'Online-Treffen',
   showing: 'Angezeigt',
   meeting: 'Treffen',

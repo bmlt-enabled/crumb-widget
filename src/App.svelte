@@ -148,10 +148,11 @@
     }
 
     // Determine whether to attempt geolocation on load.
-    // If config.geolocation is true, always try — that's the embedder's stated intent.
-    // ?view=auto forces a prompt even when config.geolocation is false.
+    // If config.geolocation is true, try — unless the embedder set geolocationOnLoad: false,
+    // which leaves the prompt to the Near Me button.
+    // ?view=auto forces a prompt regardless of either setting.
     // ?view=list explicitly opts out, since the user has asked for "just the list".
-    const tryGeo = viewParam !== 'list' && (config.geolocation || viewParam === 'auto');
+    const tryGeo = viewParam !== 'list' && ((config.geolocation && config.geolocationOnLoad) || viewParam === 'auto');
 
     // Set initial view (before data loads so map renders immediately if needed)
     if (viewParam === 'map' || viewParam === 'both') {

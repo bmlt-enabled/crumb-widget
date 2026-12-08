@@ -8,7 +8,7 @@
   import { config } from '@stores/config.svelte';
   import { getDirectionsUrl } from '@utils/format';
   import { DEFAULT_LOCATION_MARKER, buildMarkerIcon } from '@utils/markers';
-  import { observeMapResize, buildDirectionsLinkHtml, resolveTileConfig, applyTileLayer } from '@utils/mapUtils';
+  import { observeMapResize, buildDirectionsLinkHtml, escapeHtml, resolveTileConfig, applyTileLayer } from '@utils/mapUtils';
   import { t } from '@stores/localization';
 
   interface Props {
@@ -50,7 +50,7 @@
     for (const m of group) {
       const row = document.createElement('div');
       row.style.cssText = 'cursor:pointer;padding:4px 0;border-bottom:1px solid var(--bmlt-divider)';
-      row.innerHTML = `<strong style="display:block;font-size:13px;color:var(--bmlt-text)">${m.meeting_name}</strong><span style="font-size:12px;color:var(--bmlt-text-secondary)">${$t.weekdays[m.weekday_tinyint - 1]} ${m.formattedTime}</span>`;
+      row.innerHTML = `<strong style="display:block;font-size:13px;color:var(--bmlt-text)">${escapeHtml(m.meeting_name)}</strong><span style="font-size:12px;color:var(--bmlt-text-secondary)">${escapeHtml(`${$t.weekdays[m.weekday_tinyint - 1]} ${m.formattedTime}`)}</span>`;
       row.addEventListener('click', () => selectMeeting(m));
       div.appendChild(row);
     }

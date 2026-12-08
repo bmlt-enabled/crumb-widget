@@ -31,13 +31,16 @@ import { config, CONFIG_DEFAULTS } from '@stores/config.svelte';
 import { setHashMode } from '@bmlt-enabled/svelte-spa-router';
 import { initLocalization, SUPPORTED_LANGUAGES } from '@stores/localization';
 import { detectDistanceUnit } from '@utils/constants';
+import { isAggregatorServer } from '@utils/format';
 import {
+  validAddressFormat,
   validBoolean,
   validColumns,
   validDarkMode,
   validDefaultDay,
   validDistanceOptions,
   validDistanceUnit,
+  validGeolocationOnLoad,
   validHeight,
   validLanguage,
   validNonNegative,
@@ -127,6 +130,11 @@ export function mountCrumbWidget(el: HTMLElement, options: MountOptions): void {
   // A custom raw query or virtual mode disables geolocation — we can't safely
   // layer geo params on top, and virtual meetings aren't location-based.
   config.geolocation = !config.query && !config.virtual && validBoolean('geolocation', options.geolocation, CONFIG_DEFAULTS.geolocation);
+  config.geolocationOnLoad = validGeolocationOnLoad(
+    options.geolocationOnLoad,
+    CONFIG_DEFAULTS.geolocationOnLoad,
+    config.geolocation && isAggregatorServer(config.serverUrl) && config.serviceBodyIds.length === 0
+  );
   config.geolocationRadius = validRadius('geolocationRadius', options.geolocationRadius, CONFIG_DEFAULTS.geolocationRadius);
   config.distanceOptions = validDistanceOptions(options.distanceOptions, CONFIG_DEFAULTS.distanceOptions);
   config.height = validHeight(options.height);
@@ -136,6 +144,7 @@ export function mountCrumbWidget(el: HTMLElement, options: MountOptions): void {
   config.showFormats = validBoolean('showFormats', options.showFormats, CONFIG_DEFAULTS.showFormats);
   config.updateUrl = validUpdateUrl(options.updateUrl);
   config.defaultDay = validDefaultDay(options.defaultDay);
+  config.addressFormat = validAddressFormat(options.addressFormat);
 
   if (options.basePath != null) {
     setHashMode(false, options.basePath);
