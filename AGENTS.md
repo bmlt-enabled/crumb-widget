@@ -162,7 +162,7 @@ Note: `@types/` is intentionally absent — it conflicts with TypeScript's Defin
 GitHub Actions workflows:
 
 - **`test.yml`**: Runs the reusable test workflow on pull requests. Uses concurrency cancellation.
-- **`static.yml`**: Builds and deploys to GitHub Pages on push to `main` (also pushes the IIFE bundle to S3/CloudFront).
+- **`static.yml`**: Builds and pushes the IIFE bundle to the S3/CloudFront CDN on push to `main`. The docs site (crumb.bmlt.app) is deployed separately by Cloudflare Pages.
 - **`publish.yml`**: Publishes to npm on `v*` tag push using OIDC trusted publishing (`--provenance`). No long-lived `NPM_TOKEN`.
 - **`reusable-test.yml`**: Shared job — lint, unit tests + coverage (Codecov), `build:lib`, `size-limit` check, e2e tests.
 

@@ -117,10 +117,10 @@ For RTL languages, also add the code to `RTL_LANGUAGES` in `src/stores/localizat
 
 ## CI/CD
 
-| Workflow      | Trigger         | Action                                                                                           |
-| ------------- | --------------- | ------------------------------------------------------------------------------------------------ |
-| `test.yml`    | Pull request    | Lint + unit tests + e2e tests                                                                    |
-| `static.yml`  | Push to `main`  | Lint + test, then build and deploy to GitHub Pages + S3 CDN (with CloudFront cache invalidation) |
-| `publish.yml` | Tag push (`v*`) | Lint + test, then publish to npm                                                                 |
+| Workflow      | Trigger         | Action                                                                                |
+| ------------- | --------------- | ------------------------------------------------------------------------------------- |
+| `test.yml`    | Pull request    | Lint + unit tests + e2e tests                                                         |
+| `static.yml`  | Push to `main`  | Lint + test, then build and deploy to the S3 CDN (with CloudFront cache invalidation) |
+| `publish.yml` | Tag push (`v*`) | Lint + test, then publish to npm                                                      |
 
-Deploys happen automatically on push to `main`. The S3 CDN copy (`crumb-widget.js`) is invalidated in CloudFront after each deploy, so changes are live immediately.
+Deploys happen automatically on push to `main`. The S3 CDN copy (`crumb-widget.js`) is invalidated in CloudFront after each deploy, so changes are live immediately. The docs site (crumb.bmlt.app) is deployed separately by Cloudflare Pages.
