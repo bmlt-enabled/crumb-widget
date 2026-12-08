@@ -6,6 +6,7 @@ import type { AppConfig, ProcessedMeeting } from '@/types/index';
 import { dataState, loadData, loadVirtualData } from '@stores/data.svelte';
 import { uiState, resetFilters } from '@stores/ui.svelte';
 import { config } from '@stores/config.svelte';
+import { setLanguage } from '@stores/localization';
 
 // Prevent real API calls
 vi.mock('@stores/data.svelte', async (importOriginal) => {
@@ -217,6 +218,25 @@ describe('day dropdown', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Monday' }));
     await fireEvent.click(screen.getByRole('button', { name: 'Wednesday' }));
     expect(screen.getByText(/2 selected/)).toBeInTheDocument();
+  });
+
+  test('Italian selected counts agree in gender with what is being counted', async () => {
+    dataState.meetings = [makeMeeting({ id_bigint: '1', service_body_name: 'Area Uno' }), makeMeeting({ id_bigint: '2', service_body_name: 'Area Due' })];
+    const originalColumns = config.columns;
+    config.columns = [...baseConfig.columns, 'service_body'];
+    setLanguage('it');
+    try {
+      uiState.filters.weekdays = [2, 3, 4];
+      uiState.filters.timeOfDay = ['morning', 'evening'];
+      uiState.filters.serviceBodyNames = ['Area Uno', 'Area Due', 'Area Tre', 'Area Quattro'];
+      render(App, { props: { config: baseConfig } });
+      expect(screen.getByText('3 selezionati')).toBeInTheDocument();
+      expect(screen.getByText('2 selezionate')).toBeInTheDocument();
+      expect(screen.getByText('4 selezionate')).toBeInTheDocument();
+    } finally {
+      config.columns = originalColumns;
+      setLanguage('en');
+    }
   });
 
   test('opening day dropdown closes time dropdown', async () => {

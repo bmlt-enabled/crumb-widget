@@ -17,6 +17,8 @@ export const ruTranslations = {
   anyTime: 'Любое время',
   anyType: 'Любой формат',
   anyServiceBody: 'Любой комитет обслуживания',
+  selectedTimes: 'выбрано',
+  selectedServiceBodies: 'выбрано',
   anywhere: 'Везде',
   clearAllFilters: 'Очистить все фильтры',
   listView: 'Список',

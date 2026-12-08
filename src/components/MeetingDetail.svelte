@@ -22,6 +22,7 @@
   import { getServiceBodyUpdateUrl } from '@stores/data.svelte';
   import { DEFAULT_LOCATION_MARKER, buildMarkerIcon } from '@utils/markers';
   import { observeMapResize, buildDirectionsLinkHtml, escapeHtml, resolveTileConfig, applyTileLayer } from '@utils/mapUtils';
+  import { milesToKm } from '@utils/constants';
   import { t } from '@stores/localization';
   import Icon from '@components/Icon.svelte';
 
@@ -228,7 +229,8 @@
               {/if}
               <p class="text-base text-gray-700">{meeting.formattedAddress}</p>
               {#if uiState.geoActive && meeting.distance_in_miles != null && Number(meeting.distance_in_miles) > 0}
-                <p class="mt-1 text-sm text-gray-400">{Number(meeting.distance_in_miles).toFixed(1)} {$t.milesAbbr} {$t.away}</p>
+                {@const distMiles = Number(meeting.distance_in_miles)}
+                <p class="mt-1 text-sm text-gray-400">{(config.distanceUnit === 'km' ? milesToKm(distMiles) : distMiles).toFixed(1)} {$t[config.distanceUnit]} {$t.away}</p>
               {/if}
               {#if meeting.location_info}
                 <p class="mt-2 text-sm text-gray-500">{meeting.location_info}</p>

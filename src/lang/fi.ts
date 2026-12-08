@@ -17,6 +17,8 @@ export const fiTranslations = {
   anyTime: 'Kaikki ajat',
   anyType: 'Kaikki kokousmuodot',
   anyServiceBody: 'Kaikki palveluelimet',
+  selectedTimes: 'valittuna',
+  selectedServiceBodies: 'valittuna',
   anywhere: 'Kaikki sijainnit',
   clearAllFilters: 'Tyhjennä kaikki suodattimet',
   listView: 'Luettelonäkymä',

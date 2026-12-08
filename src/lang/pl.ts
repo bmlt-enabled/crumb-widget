@@ -17,6 +17,8 @@ export const plTranslations = {
   anyTime: 'Dowolna pora',
   anyType: 'Dowolny format',
   anyServiceBody: 'Dowolna komisja służby',
+  selectedTimes: 'wybrane',
+  selectedServiceBodies: 'wybrane',
   anywhere: 'Wszędzie',
   clearAllFilters: 'Wyczyść wszystkie filtry',
   listView: 'Widok listy',

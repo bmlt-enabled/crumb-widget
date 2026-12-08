@@ -17,6 +17,8 @@ export const esTranslations = {
   anyTime: 'Cualquier hora',
   anyType: 'Cualquier formato',
   anyServiceBody: 'Cualquier cuerpo de servicio',
+  selectedTimes: 'seleccionados',
+  selectedServiceBodies: 'seleccionados',
   anywhere: 'En cualquier lugar',
   clearAllFilters: 'Borrar todos los filtros',
   listView: 'Vista de lista',

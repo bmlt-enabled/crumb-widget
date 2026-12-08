@@ -17,6 +17,8 @@ export const daTranslations = {
   anyTime: 'Hvilken tid som helst',
   anyType: 'Ethvert format',
   anyServiceBody: 'Ethvert servicekrop',
+  selectedTimes: 'valgte',
+  selectedServiceBodies: 'valgte',
   anywhere: 'Hvor som helst',
   clearAllFilters: 'Ryd alle filtre',
   listView: 'Listevisning',

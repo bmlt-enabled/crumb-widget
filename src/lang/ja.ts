@@ -17,6 +17,8 @@ export const jaTranslations = {
   anyTime: 'すべての時間',
   anyType: 'すべての形式',
   anyServiceBody: 'すべてのサービスボディ',
+  selectedTimes: '選択中',
+  selectedServiceBodies: '選択中',
   anywhere: 'どこでも',
   clearAllFilters: 'すべてのフィルターをクリア',
   listView: 'リスト表示',

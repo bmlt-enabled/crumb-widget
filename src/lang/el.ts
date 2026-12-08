@@ -17,6 +17,8 @@ export const elTranslations = {
   anyTime: 'Οποιαδήποτε ώρα',
   anyType: 'Οποιαδήποτε μορφή',
   anyServiceBody: 'Οποιοδήποτε όργανο εξυπηρέτησης',
+  selectedTimes: 'επιλεγμένα',
+  selectedServiceBodies: 'επιλεγμένα',
   anywhere: 'Οπουδήποτε',
   clearAllFilters: 'Καθαρισμός όλων των φίλτρων',
   listView: 'Προβολή λίστας',

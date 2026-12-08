@@ -17,6 +17,8 @@ export const deTranslations = {
   anyTime: 'Beliebige Zeit',
   anyType: 'Beliebiges Format',
   anyServiceBody: 'Beliebiger Dienstbereich',
+  selectedTimes: 'ausgewählt',
+  selectedServiceBodies: 'ausgewählt',
   anywhere: 'Überall',
   clearAllFilters: 'Alle Filter löschen',
   listView: 'Listenansicht',

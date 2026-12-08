@@ -1,3 +1,8 @@
+## Unreleased
+
+- **Fix meeting detail distance ignoring `distanceUnit`** — the detail page always showed miles. It now shows kilometers when `distanceUnit` is `km`, matching the list
+- **Translations** — the "2 selected" filter labels for times and service bodies now have their own keys (`selectedTimes`, `selectedServiceBodies`), so Italian can use "selezionate" there and "selezionati" for days
+
 ## 1.7.0 (December 7, 2026)
 
 - **`geolocationOnLoad`** — new config option and `data-geolocation-on-load` attribute. Set to `false` (with `geolocation: true`) to load the full meeting list first and ask for the visitor's location only when they use Near Me; "Anywhere" then returns to the full list, even with no service body set. Ignored on the aggregator with no service body, where the full list is worldwide. Defaults to `true`, so existing embeds are unaffected

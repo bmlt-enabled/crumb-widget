@@ -17,6 +17,8 @@ export const faTranslations = {
   anyTime: 'هر زمان',
   anyType: 'هر قالب',
   anyServiceBody: 'هر کمیتهٔ خدماتی',
+  selectedTimes: 'انتخاب‌شده',
+  selectedServiceBodies: 'انتخاب‌شده',
   anywhere: 'هرجا',
   clearAllFilters: 'پاک کردن همهٔ فیلترها',
   listView: 'نمای فهرست',

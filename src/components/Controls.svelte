@@ -558,7 +558,7 @@
         ? $t.anyTime
         : uiState.filters.timeOfDay.length === 1
           ? $t[TIME_OF_DAY_VALUES.find((v) => v.value === uiState.filters.timeOfDay[0])?.key ?? 'anyTime']
-          : `${uiState.filters.timeOfDay.length} ${$t.selected}`}
+          : `${uiState.filters.timeOfDay.length} ${$t.selectedTimes}`}
       isActive={uiState.filters.timeOfDay.length > 0}
       selected={uiState.filters.timeOfDay}
       options={TIME_OF_DAY_VALUES.map((tod) => ({ value: tod.value, label: $t[tod.key] }))}
@@ -661,7 +661,7 @@
           ? $t.anyServiceBody
           : uiState.filters.serviceBodyNames.length === 1
             ? (uiState.filters.serviceBodyNames[0] ?? '')
-            : `${uiState.filters.serviceBodyNames.length} ${$t.selected}`}
+            : `${uiState.filters.serviceBodyNames.length} ${$t.selectedServiceBodies}`}
         isActive={uiState.filters.serviceBodyNames.length > 0}
         selected={uiState.filters.serviceBodyNames}
         options={availableServiceBodies.map((name) => ({ value: name, label: name }))}

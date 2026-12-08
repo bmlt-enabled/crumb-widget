@@ -17,6 +17,8 @@ export const enTranslations = {
   anyTime: 'Any Time',
   anyType: 'Any Format',
   anyServiceBody: 'Any Service Body',
+  selectedTimes: 'selected',
+  selectedServiceBodies: 'selected',
   anywhere: 'Anywhere',
   clearAllFilters: 'Clear all filters',
   listView: 'List view',

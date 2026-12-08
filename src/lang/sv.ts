@@ -17,6 +17,8 @@ export const svTranslations = {
   anyTime: 'Vilken tid som helst',
   anyType: 'Vilket format som helst',
   anyServiceBody: 'Vilken servicekropp som helst',
+  selectedTimes: 'valda',
+  selectedServiceBodies: 'valda',
   anywhere: 'Var som helst',
   clearAllFilters: 'Rensa alla filter',
   listView: 'Listvy',

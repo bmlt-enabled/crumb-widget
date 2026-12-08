@@ -5,6 +5,7 @@ import MeetingDetail from '@components/MeetingDetail.svelte';
 import type { ProcessedMeeting, Format } from '@/types/index';
 import { config } from '@stores/config.svelte';
 import { getServiceBodyUpdateUrl } from '@stores/data.svelte';
+import { uiState } from '@stores/ui.svelte';
 
 vi.mock('@stores/data.svelte', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@stores/data.svelte')>()),
@@ -407,5 +408,25 @@ describe('MeetingDetail — virtual finder (local time + service body)', () => {
   test('shows the service body name when present (now returned inline)', () => {
     render(MeetingDetail, { props: { meeting: makeMeeting({ service_body_name: 'Central Texas Area' }) } });
     expect(screen.getByText('Central Texas Area')).toBeInTheDocument();
+  });
+});
+
+describe('MeetingDetail — distance', () => {
+  beforeEach(() => {
+    uiState.geoActive = true;
+  });
+
+  afterEach(() => {
+    uiState.geoActive = false;
+    config.distanceUnit = 'mi';
+  });
+
+  test.each([
+    ['mi', '10.0 mi away'],
+    ['km', '16.1 km away']
+  ] as const)('shows the distance in %s', (unit, expected) => {
+    config.distanceUnit = unit;
+    render(MeetingDetail, { props: { meeting: makeMeeting({ distance_in_miles: 10 }) } });
+    expect(screen.getByText(expected)).toBeInTheDocument();
   });
 });
