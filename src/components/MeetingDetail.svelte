@@ -204,8 +204,10 @@
                   title={fmt.description_string}
                   onclick={() => {
                     activeFmtId = activeFmtId === fmt.id ? null : fmt.id;
-                  }}>{fmt.name_string}</button
+                  }}
                 >
+                  {fmt.name_string}
+                </button>
               {/each}
               {#if activeFmtId}
                 {@const activeFmt = meeting.resolvedFormats.find((f) => f.id === activeFmtId)}
