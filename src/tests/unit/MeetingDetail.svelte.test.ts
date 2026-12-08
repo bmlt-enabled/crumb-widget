@@ -11,7 +11,16 @@ vi.mock('@stores/data.svelte', async (importOriginal) => ({
   getServiceBodyUpdateUrl: vi.fn()
 }));
 
-// Mock leaflet — MeetingDetail uses L.map, L.marker, etc. in onMount
+// Mock leaflet — MeetingDetail creates a Map, Marker, etc. in onMount
+// Leaflet classes are called with `new`, which arrow functions don't support.
+const ctor = vi.hoisted(
+  () =>
+    <T extends object>(make: () => T) =>
+      vi.fn(function () {
+        return make();
+      })
+);
+
 vi.mock('leaflet', () => {
   const mockMarker = {
     bindPopup: vi.fn().mockReturnThis(),
@@ -30,17 +39,10 @@ vi.mock('leaflet', () => {
     on: vi.fn().mockReturnThis()
   };
   return {
-    default: {
-      map: vi.fn(() => mockMap),
-      marker: vi.fn(() => mockMarker),
-      tileLayer: vi.fn(() => ({ addTo: vi.fn().mockReturnThis(), remove: vi.fn() })),
-      divIcon: vi.fn(() => ({})),
-      DivIcon: vi.fn(),
-      Point: vi.fn(function (this: { x: number; y: number }, x: number, y: number) {
-        this.x = x;
-        this.y = y;
-      })
-    }
+    Map: ctor(() => mockMap),
+    Marker: ctor(() => mockMarker),
+    TileLayer: ctor(() => ({ addTo: vi.fn().mockReturnThis(), remove: vi.fn() })),
+    DivIcon: ctor(() => ({}))
   };
 });
 

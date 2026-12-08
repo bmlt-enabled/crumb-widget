@@ -1,8 +1,7 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
-  import L from 'leaflet';
+  import { Map as LeafletMap, Marker, type TileLayer } from 'leaflet';
   import 'leaflet/dist/leaflet.css';
-  import type { Map as LeafletMap, TileLayer } from 'leaflet';
   import type { ProcessedMeeting } from '@/types';
 
   import { config } from '@stores/config.svelte';
@@ -77,7 +76,7 @@
   onMount(() => {
     if (!showMap || !mapEl) return;
 
-    leafletMap = L.map(mapEl).setView([meeting.latitude, meeting.longitude], 17);
+    leafletMap = new LeafletMap(mapEl).setView([meeting.latitude, meeting.longitude], 17);
 
     darkMq = window.matchMedia('(prefers-color-scheme: dark)');
     updateTiles();
@@ -95,7 +94,7 @@
       ${buildDirectionsLinkHtml(getDirectionsUrl(meeting), $t.getDirections, '4px')}
     </div>`;
 
-    const marker = L.marker([meeting.latitude, meeting.longitude], {
+    const marker = new Marker([meeting.latitude, meeting.longitude], {
       icon: buildMarkerIcon(config.locationMarker ?? DEFAULT_LOCATION_MARKER)
     });
     marker.bindPopup(popupHtml, { maxWidth: 260 }).addTo(leafletMap!).openPopup();

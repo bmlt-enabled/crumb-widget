@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeAll, beforeEach } from 'vitest';
 import { render } from '@testing-library/svelte';
-import L from 'leaflet';
+import * as L from 'leaflet';
 import MapView from '@components/MapView.svelte';
 import MeetingDetail from '@components/MeetingDetail.svelte';
 import type { ProcessedMeeting } from '@/types/index';

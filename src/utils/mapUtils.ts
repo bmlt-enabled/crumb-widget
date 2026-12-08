@@ -1,5 +1,4 @@
-import L from 'leaflet';
-import type { Map as LeafletMap, TileLayer } from 'leaflet';
+import { TileLayer, type Map as LeafletMap } from 'leaflet';
 import type { TilesConfig } from '@/types';
 
 const RESIZE_DEBOUNCE_MS = 200;
@@ -52,7 +51,7 @@ export function applyTileLayer(map: LeafletMap, cfg: TilesConfig, existingLayer:
     return { layer: existingLayer, url: currentTileUrl };
   }
   existingLayer?.remove();
-  const layer = L.tileLayer(cfg.url, { attribution: cfg.attribution, maxZoom: 19 });
+  const layer = new TileLayer(cfg.url, { attribution: cfg.attribution, maxZoom: 19 });
   layer.addTo(map);
   return { layer, url: cfg.url };
 }

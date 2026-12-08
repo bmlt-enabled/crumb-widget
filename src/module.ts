@@ -145,6 +145,7 @@ export function mountCrumbWidget(el: HTMLElement, options: MountOptions): void {
   config.updateUrl = validUpdateUrl(options.updateUrl);
   config.defaultDay = validDefaultDay(options.defaultDay);
   config.addressFormat = validAddressFormat(options.addressFormat);
+  config.clusterMarkers = validBoolean('clusterMarkers', options.clusterMarkers, CONFIG_DEFAULTS.clusterMarkers);
 
   if (options.basePath != null) {
     setHashMode(false, options.basePath);

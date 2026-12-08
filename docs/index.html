@@ -2026,6 +2026,14 @@
                 </td>
               </tr>
               <tr>
+                <td>data-cluster-markers</td>
+                <td><span class="badge badge-optional" data-i18n="badge.optional">Optional</span></td>
+                <td data-i18n-html="attributes.clusterMarkers">
+                  Group nearby map markers into clusters that show how many meetings they hold. Selecting a cluster zooms in on it; at street level every marker is shown.
+                  Useful for regional or national maps. Takes precedence over <code>CrumbWidgetConfig.clusterMarkers</code>. Default: <code>false</code>.
+                </td>
+              </tr>
+              <tr>
                 <td>data-query</td>
                 <td><span class="badge badge-optional" data-i18n="badge.optional">Optional</span></td>
                 <td data-i18n-html="attributes.query">
@@ -2271,6 +2279,15 @@
                   <code>{street}</code>, <code>{city}</code>, <code>{sub_province}</code>, <code>{province}</code>, <code>{postal_code}</code>. Empty fields are dropped
                   along with leftover commas and brackets. Equivalent to the <code>data-address-format</code> attribute (the attribute takes precedence). Default:
                   <code>{street}, {city}, {province}, {postal_code}</code>.
+                </td>
+              </tr>
+              <tr>
+                <td>clusterMarkers</td>
+                <td><code>boolean</code></td>
+                <td data-i18n-html="globalConfig.row.clusterMarkers">
+                  Group nearby map markers into clusters that show how many meetings they hold. Selecting a cluster zooms in on it; at street level every marker is shown.
+                  Useful for regional or national maps. Equivalent to the <code>data-cluster-markers</code> attribute (the attribute takes precedence). Default:
+                  <code>false</code>.
                 </td>
               </tr>
               <tr>

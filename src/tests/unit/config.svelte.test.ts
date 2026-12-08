@@ -532,6 +532,19 @@ describe('initConfig', () => {
     });
   });
 
+  describe('clusterMarkers', () => {
+    test('defaults to false', () => {
+      initConfig(makeElement());
+      expect(config.clusterMarkers).toBe(false);
+    });
+
+    test('the attribute overrides CrumbWidgetConfig', () => {
+      window.CrumbWidgetConfig = { clusterMarkers: false };
+      initConfig(makeElement({ 'data-cluster-markers': 'true' }));
+      expect(config.clusterMarkers).toBe(true);
+    });
+  });
+
   describe('addressFormat', () => {
     test('is unset by default', () => {
       initConfig(makeElement());

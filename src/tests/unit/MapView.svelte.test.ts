@@ -3,7 +3,7 @@ import '@testing-library/jest-dom/vitest';
 import { render, screen } from '@testing-library/svelte';
 import MapView from '@components/MapView.svelte';
 import type { ProcessedMeeting } from '@/types/index';
-import L from 'leaflet';
+import * as L from 'leaflet';
 
 const mockMarkersLayer = {
   clearLayers: vi.fn(),
@@ -13,6 +13,8 @@ const mockMarkersLayer = {
 const mockMarker = {
   bindPopup: vi.fn().mockReturnThis(),
   addTo: vi.fn().mockReturnThis(),
+  // Run 'add' handlers right away, as if the marker had just landed on the map.
+  on: vi.fn((_event: string, handler: () => void) => handler()),
   getElement: vi.fn(() => {
     const el = document.createElement('div');
     el.appendChild(document.createElement('img'));
@@ -35,29 +37,31 @@ const mockMap = {
   createPane: vi.fn(() => ({ style: {} }))
 };
 
+// Leaflet classes are called with `new`, which arrow functions don't support.
+const ctor = vi.hoisted(
+  () =>
+    <T extends object>(make: () => T) =>
+      vi.fn(function () {
+        return make();
+      })
+);
+
 vi.mock('leaflet', () => ({
-  default: {
-    map: vi.fn(() => mockMap),
-    marker: vi.fn(() => mockMarker),
-    circleMarker: vi.fn(() => ({
-      bindTooltip: vi.fn().mockReturnThis(),
-      addTo: vi.fn().mockReturnThis(),
-      remove: vi.fn()
-    })),
-    layerGroup: vi.fn(() => mockMarkersLayer),
-    featureGroup: vi.fn(() => ({
-      getBounds: vi.fn(() => ({
-        pad: vi.fn().mockReturnThis()
-      }))
-    })),
-    tileLayer: vi.fn(() => ({ addTo: vi.fn().mockReturnThis(), remove: vi.fn() })),
-    divIcon: vi.fn(() => ({})),
-    DivIcon: vi.fn(),
-    Point: vi.fn(function (this: { x: number; y: number }, x: number, y: number) {
-      this.x = x;
-      this.y = y;
-    })
-  }
+  Map: ctor(() => mockMap),
+  Marker: ctor(() => mockMarker),
+  CircleMarker: ctor(() => ({
+    bindTooltip: vi.fn().mockReturnThis(),
+    addTo: vi.fn().mockReturnThis(),
+    remove: vi.fn()
+  })),
+  LayerGroup: ctor(() => mockMarkersLayer),
+  FeatureGroup: ctor(() => ({
+    getBounds: vi.fn(() => ({
+      pad: vi.fn().mockReturnThis()
+    }))
+  })),
+  TileLayer: ctor(() => ({ addTo: vi.fn().mockReturnThis(), remove: vi.fn() })),
+  DivIcon: ctor(() => ({}))
 }));
 
 vi.mock('@utils/mapUtils', async (importOriginal) => {
@@ -112,7 +116,7 @@ afterEach(() => {
 describe('MapView — rendering', () => {
   test('initializes leaflet map on mount', () => {
     render(MapView, { props: { meetings: [makeMeeting()] } });
-    expect(vi.mocked(L.map)).toHaveBeenCalled();
+    expect(vi.mocked(L.Map)).toHaveBeenCalled();
   });
 
   test('creates markers layer', () => {
@@ -122,7 +126,7 @@ describe('MapView — rendering', () => {
 
   test('creates markers for in-person meetings', () => {
     render(MapView, { props: { meetings: [makeMeeting()] } });
-    expect(vi.mocked(L.marker)).toHaveBeenCalled();
+    expect(vi.mocked(L.Marker)).toHaveBeenCalled();
   });
 
   test('fits bounds to markers', () => {
@@ -136,15 +140,15 @@ describe('MapView — rendering', () => {
     render(MapView, { props: { meetings: [m1, m2] } });
     // renderMarkers fires in onMount + $effect, each creating 1 marker for the group
     // Verify marker was called with the shared coordinates
-    expect(vi.mocked(L.marker)).toHaveBeenCalledWith([34.05, -118.24], expect.anything());
+    expect(vi.mocked(L.Marker)).toHaveBeenCalledWith([34.05, -118.24], expect.anything());
   });
 
   test('creates separate markers for different coordinates', () => {
     const m1 = makeMeeting({ id_bigint: '1', latitude: 34.05, longitude: -118.24 });
     const m2 = makeMeeting({ id_bigint: '2', latitude: 35.0, longitude: -119.0 });
     render(MapView, { props: { meetings: [m1, m2] } });
-    expect(vi.mocked(L.marker)).toHaveBeenCalledWith([34.05, -118.24], expect.anything());
-    expect(vi.mocked(L.marker)).toHaveBeenCalledWith([35, -119], expect.anything());
+    expect(vi.mocked(L.Marker)).toHaveBeenCalledWith([34.05, -118.24], expect.anything());
+    expect(vi.mocked(L.Marker)).toHaveBeenCalledWith([35, -119], expect.anything());
   });
 
   test('groups markers when coords differ only in sub-meter precision', () => {
@@ -154,8 +158,8 @@ describe('MapView — rendering', () => {
     const m2 = makeMeeting({ id_bigint: '2', meeting_name: 'TGIF', latitude: 41.420342467488, longitude: -70.594692486508 });
     render(MapView, { props: { meetings: [m1, m2] } });
     // Both meetings must land on a single combined marker. Each render pass calls
-    // L.marker once per unique location, so every call should carry both names.
-    const calls = vi.mocked(L.marker).mock.calls;
+    // Marker once per unique location, so every call should carry both names.
+    const calls = vi.mocked(L.Marker).mock.calls;
     expect(calls.length).toBeGreaterThan(0);
     for (const [, opts] of calls) {
       const altText = (opts?.alt ?? '') as string;

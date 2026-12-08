@@ -88,3 +88,61 @@ test.describe('Map view', () => {
     await expect(page.getByText(/Showing\s+\d+\s+meeting/)).toBeVisible();
   });
 });
+
+test.describe('Marker clustering', () => {
+  // Three venues a few km apart in Milan (one with two meetings) and one in Rome.
+  const CLUSTERED = [
+    ['1', 'Milano Uno', '45.4642', '9.1900'],
+    ['2', 'Milano Due', '45.4642', '9.1900'],
+    ['3', 'Milano Tre', '45.4850', '9.2040'],
+    ['4', 'Milano Quattro', '45.4500', '9.1600'],
+    ['5', 'Roma', '41.9028', '12.4964']
+  ].map(([id_bigint, meeting_name, latitude, longitude]) => ({ ...MEETINGS[0], id_bigint, meeting_name, latitude, longitude }));
+
+  async function openMap(page: Page, cluster: boolean) {
+    await page.route('https://bmlt.e2e.test/**', (route) => route.fulfill({ json: { meetings: CLUSTERED, formats: FORMATS } }));
+    // The fixture assigns CrumbWidgetConfig itself, so add the option to whatever it sets.
+    await page.addInitScript((clusterMarkers) => {
+      let value = {};
+      Object.defineProperty(window, 'CrumbWidgetConfig', { get: () => value, set: (v) => (value = { ...v, clusterMarkers }) });
+    }, cluster);
+    await page.goto('/src/tests/e2e/fixture.html');
+    await page.getByRole('button', { name: 'Map', exact: true }).click({ timeout: 15000 });
+    await expect(page.locator('.leaflet-container')).toBeVisible();
+  }
+
+  test('when off, every venue gets its own pin', async ({ page }) => {
+    await openMap(page, false);
+    await expect(page.locator('.bmlt-marker')).toHaveCount(4);
+    await expect(page.locator('.bmlt-cluster')).toHaveCount(0);
+  });
+
+  test('counts meetings, zooms in on click, and keeps pins labeled and clickable', async ({ page }) => {
+    await openMap(page, true);
+    const cluster = page.getByRole('button', { name: '4 meetings' });
+    await expect(cluster).toHaveText('4');
+    await expect(page.locator('.bmlt-marker')).toHaveCount(1);
+
+    await cluster.click();
+    const pin = page.getByRole('button', { name: 'Milano Uno, Milano Due' });
+    await expect(pin).toBeVisible();
+    await expect(page.locator('.bmlt-cluster')).toHaveCount(0);
+    await pin.click();
+    await expect(page.locator('.leaflet-popup-content')).toContainText('Milano Due');
+  });
+
+  test('clusters open with the keyboard', async ({ page }) => {
+    await openMap(page, true);
+    await page.getByRole('button', { name: '4 meetings' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Milano Tre' })).toBeVisible();
+  });
+
+  test('clusters follow the filters', async ({ page }) => {
+    await openMap(page, true);
+    await expect(page.locator('.bmlt-cluster')).toHaveCount(1);
+    await page.getByPlaceholder('Search meetings...').fill('roma');
+    await expect(page.locator('.bmlt-cluster')).toHaveCount(0);
+    await expect(page.locator('.bmlt-marker')).toHaveCount(1);
+  });
+});

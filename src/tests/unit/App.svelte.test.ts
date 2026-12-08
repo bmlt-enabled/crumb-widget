@@ -73,6 +73,7 @@ const baseConfig: AppConfig = {
   height: 600,
   showFormats: false,
   inlineFormats: [],
+  clusterMarkers: false,
   virtual: false
 };
 

@@ -8,15 +8,20 @@ vi.mock('@stores/data.svelte', async (importOriginal) => {
 });
 
 // App statically imports MeetingDetail/MapView, which import leaflet at module load.
+// Leaflet classes are called with `new`, which arrow functions don't support.
+const ctor = vi.hoisted(
+  () =>
+    <T extends object>(make: () => T) =>
+      vi.fn(function () {
+        return make();
+      })
+);
+
 vi.mock('leaflet', () => ({
-  default: {
-    map: vi.fn(() => ({ setView: vi.fn().mockReturnThis(), remove: vi.fn(), invalidateSize: vi.fn(), on: vi.fn().mockReturnThis() })),
-    marker: vi.fn(() => ({ bindPopup: vi.fn().mockReturnThis(), addTo: vi.fn().mockReturnThis(), openPopup: vi.fn().mockReturnThis(), getElement: vi.fn(() => document.createElement('div')) })),
-    tileLayer: vi.fn(() => ({ addTo: vi.fn().mockReturnThis(), remove: vi.fn() })),
-    divIcon: vi.fn(() => ({})),
-    DivIcon: vi.fn(),
-    Point: vi.fn()
-  }
+  Map: ctor(() => ({ setView: vi.fn().mockReturnThis(), remove: vi.fn(), invalidateSize: vi.fn(), on: vi.fn().mockReturnThis() })),
+  Marker: ctor(() => ({ bindPopup: vi.fn().mockReturnThis(), addTo: vi.fn().mockReturnThis(), openPopup: vi.fn().mockReturnThis(), getElement: vi.fn(() => document.createElement('div')) })),
+  TileLayer: ctor(() => ({ addTo: vi.fn().mockReturnThis(), remove: vi.fn() })),
+  DivIcon: ctor(() => ({}))
 }));
 
 import { mountCrumbWidget } from '@/module';
@@ -56,8 +61,9 @@ describe('mountCrumbWidget', () => {
     expect(config.defaultDay).toBe('today');
   });
 
-  test('geolocationOnLoad and addressFormat flow through', () => {
-    mountCrumbWidget(el, { serverUrl: 'https://bmlt.example.org/main_server/', geolocation: true, geolocationOnLoad: false, addressFormat: '{postal_code} {city}' });
+  test('geolocationOnLoad, addressFormat and clusterMarkers flow through', () => {
+    mountCrumbWidget(el, { serverUrl: 'https://bmlt.example.org/main_server/', geolocation: true, geolocationOnLoad: false, addressFormat: '{postal_code} {city}', clusterMarkers: true });
+    expect(config.clusterMarkers).toBe(true);
     expect(config.geolocationOnLoad).toBe(false);
     expect(config.addressFormat).toBe('{postal_code} {city}');
   });

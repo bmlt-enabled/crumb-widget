@@ -1,14 +1,16 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
-  import L from 'leaflet';
+  // `Map` rather than `LeafletMap`, which only exists in Leaflet 2: npm consumers may be on 1.9.
+  import { CircleMarker, FeatureGroup, LayerGroup, Map as LeafletMap, Marker, type TileLayer } from 'leaflet';
   import 'leaflet/dist/leaflet.css';
-  import type { Map as LeafletMap, Marker, LayerGroup, TileLayer, CircleMarker } from 'leaflet';
+  import type { MarkerClusterGroup } from 'leaflet.markercluster';
   import type { ProcessedMeeting, MarkerConfig, TilesConfig } from '@/types';
   import { selectMeeting } from '@stores/ui.svelte';
   import { config } from '@stores/config.svelte';
   import { getDirectionsUrl } from '@utils/format';
   import { DEFAULT_LOCATION_MARKER, buildMarkerIcon } from '@utils/markers';
   import { observeMapResize, buildDirectionsLinkHtml, escapeHtml, resolveTileConfig, applyTileLayer } from '@utils/mapUtils';
+  import { createClusterGroup } from '@utils/clusters';
   import { t } from '@stores/localization';
 
   interface Props {
@@ -25,7 +27,9 @@
 
   let mapEl: HTMLDivElement;
   let leafletMap: LeafletMap | null = null;
-  let markersLayer: LayerGroup | null = null;
+  let markersLayer: LayerGroup | MarkerClusterGroup | null = null;
+  // How many meetings each pin stands for, for the cluster badges.
+  const meetingCounts = new WeakMap<Marker, number>();
   let userLocationMarker: CircleMarker | null = null;
   let tileLayer: TileLayer | null = null;
   let darkMq: MediaQueryList | null = null;
@@ -92,21 +96,29 @@
       const group = groups[i]!;
       const [lat, lng] = groupCoords[i]!;
       const label = group.map((m) => m.meeting_name).join(', ');
-      const marker = L.marker([lat, lng], {
+      const marker = new Marker([lat, lng], {
         icon: buildMarkerIcon(locationMarker ?? DEFAULT_LOCATION_MARKER),
         alt: label
       });
       marker.bindPopup(buildPopupContent(group), { maxWidth: 240, maxHeight: 260 });
-      marker.addTo(markersLayer!);
-      const markerEl = marker.getElement();
-      markerEl?.setAttribute('aria-label', label);
-      markerEl?.querySelector('img')?.setAttribute('alt', label);
+      // On every add, not just once: clustering takes pins off the map and puts them
+      // back with a new element as the zoom changes.
+      marker.on('add', () => {
+        const markerEl = marker.getElement();
+        markerEl?.setAttribute('aria-label', label);
+        markerEl?.querySelector('img')?.setAttribute('alt', label);
+      });
+      meetingCounts.set(marker, group.length);
       markers.push(marker);
     }
 
+    // Clusters are built much faster from one batch than marker by marker.
+    if ('addLayers' in markersLayer) markersLayer.addLayers(markers);
+    else for (const marker of markers) marker.addTo(markersLayer);
+
     if (markers.length > 0 && !skipNextFit) {
       suppressMoveEnd = true;
-      const group = L.featureGroup(markers);
+      const group = new FeatureGroup(markers);
       leafletMap.fitBounds(group.getBounds().pad(0.1));
     }
     skipNextFit = false;
@@ -117,7 +129,7 @@
     userLocationMarker?.remove();
     userLocationMarker = null;
     if (!userLocation) return;
-    userLocationMarker = L.circleMarker([userLocation.lat, userLocation.lng], {
+    userLocationMarker = new CircleMarker([userLocation.lat, userLocation.lng], {
       radius: 8,
       color: '#ffffff',
       weight: 2,
@@ -146,7 +158,7 @@
   }
 
   onMount(() => {
-    leafletMap = L.map(mapEl);
+    leafletMap = new LeafletMap(mapEl);
     leafletMap.createPane('userLocationPane').style.zIndex = '650';
     leafletMap.on('popupopen', () => {
       suppressPopupMoveEnd = true;
@@ -181,7 +193,13 @@
       bodyObserver.observe(containerEl, { attributes: true, attributeFilter: ['class'] });
     }
 
-    markersLayer = L.layerGroup().addTo(leafletMap);
+    markersLayer = config.clusterMarkers
+      ? createClusterGroup(
+          (marker) => meetingCounts.get(marker) ?? 1,
+          (count) => `${count} ${count === 1 ? $t.meeting : $t.meetings}`
+        )
+      : new LayerGroup();
+    markersLayer.addTo(leafletMap);
     renderMarkers();
     renderUserLocation();
 

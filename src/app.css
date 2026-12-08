@@ -709,6 +709,21 @@
   color: var(--bmlt-text-secondary) !important;
 }
 
+/* Marker clusters. Surface + accent ring rather than an accent fill, so the count
+   stays readable with any accent color and in dark mode. */
+#crumb-widget .bmlt-cluster {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 3px solid var(--bmlt-accent) !important;
+  border-radius: 50% !important;
+  background-color: var(--bmlt-surface) !important;
+  color: var(--bmlt-text) !important;
+  font: 700 14px/1 var(--bmlt-font-family) !important;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4) !important;
+}
+
 /* Map overlay buttons / states */
 #crumb-widget .bmlt-map-search-btn {
   background-color: var(--bmlt-surface) !important;

@@ -52,7 +52,6 @@
     "@testing-library/jest-dom": "^7.0.0",
     "@testing-library/svelte": "^5.3.1",
     "@tsconfig/svelte": "^5.0.8",
-    "@types/leaflet": "^1.9.21",
     "@types/node": "^26.1.0",
     "@vitest/coverage-v8": "^5.0.0",
     "axe-playwright": "^2.2.2",
@@ -61,6 +60,7 @@
     "eslint-plugin-svelte": "^3.17.1",
     "globals": "^17.6.0",
     "jsdom": "^30.0.1",
+    "leaflet": "2.0.0-beta.6",
     "prettier": "^3.8.3",
     "prettier-plugin-svelte": "^4.0.1",
     "prettier-plugin-tailwindcss": "^0.8.0",
@@ -78,10 +78,11 @@
   },
   "dependencies": {
     "@bmlt-enabled/svelte-spa-router": "^5.2.2",
-    "bmlt-query-client": "^1.6.0"
+    "bmlt-query-client": "^1.6.0",
+    "leaflet.markercluster": "^2.0.0"
   },
   "peerDependencies": {
-    "leaflet": "^1.9.4"
+    "leaflet": "^1.9.4 || ^2.0.0-beta.6"
   },
   "engines": {
     "node": ">=22"

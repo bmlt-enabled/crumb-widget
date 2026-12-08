@@ -4,7 +4,7 @@ export type { Meeting, Format };
 
 /**
  * Configuration for a custom Leaflet marker. Used for the "your location" pin
- * when geolocation is active. The icon is rendered via `L.divIcon`, so `html`
+ * when geolocation is active. The icon is rendered via Leaflet's `DivIcon`, so `html`
  * may be any HTML string (typically an inline SVG).
  */
 export interface MarkerConfig {
@@ -93,6 +93,8 @@ export interface AppConfig {
   defaultDay?: 'today';
   /** Template for the full address (see {@link CrumbWidgetConfig.addressFormat}). */
   addressFormat?: string;
+  /** Whether nearby map markers are grouped into clusters. */
+  clusterMarkers: boolean;
 }
 
 /**
@@ -328,6 +330,13 @@ export interface CrumbWidgetConfig {
    * @example "{street}, {postal_code} {city} ({sub_province})"
    */
   addressFormat?: string;
+  /**
+   * Group nearby map markers into clusters showing how many meetings they hold.
+   * Selecting a cluster zooms in on it; at street level every marker is shown.
+   * Equivalent to the `data-cluster-markers` attribute (the attribute takes
+   * precedence). Defaults to `false`.
+   */
+  clusterMarkers?: boolean;
   /** Map-related overrides (tile layers, custom markers). */
   map?: {
     /** Light-mode tile layer override. */

@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import L from 'leaflet';
+import * as L from 'leaflet';
 import { buildMarkerIcon, DEFAULT_LOCATION_MARKER } from '@utils/markers';
 
 describe('buildMarkerIcon', () => {
@@ -15,9 +15,7 @@ describe('buildMarkerIcon', () => {
 
   test('sets iconSize from width and height', () => {
     const icon = buildMarkerIcon({ html: '', width: 23, height: 33 });
-    const size = icon.options.iconSize as L.Point;
-    expect(size.x).toBe(23);
-    expect(size.y).toBe(33);
+    expect(icon.options.iconSize).toEqual([23, 33]);
   });
 
   test('sets iconAnchor to [floor(width/2), height] for odd width', () => {
@@ -60,8 +58,6 @@ describe('DEFAULT_LOCATION_MARKER', () => {
   test('buildMarkerIcon works with the default marker config', () => {
     const icon = buildMarkerIcon(DEFAULT_LOCATION_MARKER);
     expect(icon).toBeInstanceOf(L.DivIcon);
-    const size = icon.options.iconSize as L.Point;
-    expect(size.x).toBe(23);
-    expect(size.y).toBe(33);
+    expect(icon.options.iconSize).toEqual([23, 33]);
   });
 });

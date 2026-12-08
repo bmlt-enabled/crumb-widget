@@ -171,7 +171,8 @@
     "virtual": "<strong>バーチャルファインダー</strong>モードを有効にします。すべてのタイムゾーンからオンライン（バーチャル）およびハイブリッドのミーティングを読み込み、開始が近い順に並べ、訪問者の現地時間で表示します（各ミーティング自身の時刻とタイムゾーンは詳細ページに表示されます）。ミーティングは曜日ごとに1日ずつ読み込まれ（既定は今日）、日を切り替えるとキャッシュされます。リスト表示を強制し、地図と位置情報検索を無効にします。<code>aggregator.bmltenabled.org</code> に対して最適で、その場合サーバー側でも開始が近い順に並べ替えられます。他のルートサーバーでは並べ替えはブラウザーで計算されます。<code>CrumbWidgetConfig.virtual</code> より優先されます。既定値: <code>false</code>。<br /><em>値:</em> <code>\"true\"</code>、<code>\"false\"</code>、<code>\"1\"</code>、または <code>\"0\"</code>",
     "defaultDay": "読み込み時に曜日フィルターを事前選択します。<code>\"today\"</code> を指定すると、訪問者の今日のミーティングのみを表示した状態でリストが開きます。曜日チップを解除するとすべての曜日が表示されます。1日ずつ読み込む Virtual Finder モードでは無視されます。<code>CrumbWidgetConfig.defaultDay</code> より優先されます。デフォルト：未設定（すべての曜日）。<br /><em>値：</em> <code>\"today\"</code>",
     "geolocationOnLoad": "<code>geolocation</code> が有効な場合、ページの読み込み時に訪問者の位置情報を要求します。<code>false</code> にすると、先にすべてのミーティング一覧を読み込み、訪問者が <strong>現在地周辺</strong> を使ったときにのみ位置情報を要求します。サービスボディを指定していないアグリゲーターでは無視されます。<code>CrumbWidgetConfig.geolocationOnLoad</code> より優先されます。デフォルト：<code>true</code>。",
-    "addressFormat": "ミーティング詳細ページに表示する完全な住所のテンプレートです。例：<code>{street}, {postal_code} {city} ({sub_province})</code>。トークン：<code>{street}</code>, <code>{city}</code>, <code>{sub_province}</code>, <code>{province}</code>, <code>{postal_code}</code>。空の項目は、残ったカンマや括弧とともに省略されます。<code>CrumbWidgetConfig.addressFormat</code> より優先されます。デフォルト：<code>{street}, {city}, {province}, {postal_code}</code>。"
+    "addressFormat": "ミーティング詳細ページに表示する完全な住所のテンプレートです。例：<code>{street}, {postal_code} {city} ({sub_province})</code>。トークン：<code>{street}</code>, <code>{city}</code>, <code>{sub_province}</code>, <code>{province}</code>, <code>{postal_code}</code>。空の項目は、残ったカンマや括弧とともに省略されます。<code>CrumbWidgetConfig.addressFormat</code> より優先されます。デフォルト：<code>{street}, {city}, {province}, {postal_code}</code>。",
+    "clusterMarkers": "地図上の近接したマーカーを、含まれるミーティング数を示すクラスターにまとめます。クラスターを選択するとその場所が拡大され、街路レベルではすべてのマーカーが表示されます。地域全体や全国の地図に便利です。<code>CrumbWidgetConfig.clusterMarkers</code> より優先されます。デフォルト：<code>false</code>。"
   },
   "globalConfig": {
     "title": "グローバル設定オブジェクト",
@@ -199,7 +200,8 @@
       "virtual": "<strong>バーチャルファインダー</strong>モードを有効にします。世界中のオンラインおよびハイブリッドのミーティングを曜日ごとに1日ずつ（既定は今日）読み込み、開始が近い順に並べ、訪問者の現地時間で表示します。リスト表示を強制し、地図と位置情報検索を無効にします。<code>data-virtual</code> 属性と同等です（属性が優先されます）。既定値: <code>false</code>。",
       "defaultDay": "読み込み時に曜日フィルターを事前選択します。<code>'today'</code> を指定すると、訪問者の今日のミーティングのみを表示した状態でリストが開きます。曜日チップを解除するとすべての曜日が表示されます。Virtual Finder モードでは無視されます。<code>data-default-day</code> 属性と同等です（属性が優先されます）。デフォルト：未設定（すべての曜日）。",
       "geolocationOnLoad": "<code>geolocation</code> が有効な場合、ページの読み込み時に訪問者の位置情報を要求します。<code>false</code> にすると、先にすべてのミーティング一覧を読み込み、訪問者が <strong>現在地周辺</strong> を使ったときにのみ位置情報を要求します。サービスボディを指定していないアグリゲーターでは無視されます。<code>data-geolocation-on-load</code> 属性と同等です（属性が優先されます）。デフォルト：<code>true</code>。",
-      "addressFormat": "ミーティング詳細ページに表示する完全な住所のテンプレートです。例：<code>{street}, {postal_code} {city} ({sub_province})</code>。トークン：<code>{street}</code>, <code>{city}</code>, <code>{sub_province}</code>, <code>{province}</code>, <code>{postal_code}</code>。空の項目は、残ったカンマや括弧とともに省略されます。<code>data-address-format</code> 属性と同等です（属性が優先されます）。デフォルト：<code>{street}, {city}, {province}, {postal_code}</code>。"
+      "addressFormat": "ミーティング詳細ページに表示する完全な住所のテンプレートです。例：<code>{street}, {postal_code} {city} ({sub_province})</code>。トークン：<code>{street}</code>, <code>{city}</code>, <code>{sub_province}</code>, <code>{province}</code>, <code>{postal_code}</code>。空の項目は、残ったカンマや括弧とともに省略されます。<code>data-address-format</code> 属性と同等です（属性が優先されます）。デフォルト：<code>{street}, {city}, {province}, {postal_code}</code>。",
+      "clusterMarkers": "地図上の近接したマーカーを、含まれるミーティング数を示すクラスターにまとめます。クラスターを選択するとその場所が拡大され、街路レベルではすべてのマーカーが表示されます。地域全体や全国の地図に便利です。<code>data-cluster-markers</code> 属性と同等です（属性が優先されます）。デフォルト：<code>false</code>。"
     }
   },
   "language": {

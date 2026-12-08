@@ -33,6 +33,7 @@ export const CONFIG_DEFAULTS = {
   columns: ALL_COLUMNS,
   geolocation: false,
   geolocationOnLoad: true,
+  clusterMarkers: false,
   geoApiApplication: 'crumb-widget',
   geoApiUrl: 'https://geo.aws.bmlt.app',
   geolocationRadius: -50,
@@ -165,6 +166,8 @@ export function initConfig(el: HTMLElement): void {
   config.defaultDay = validDefaultDay(el.getAttribute('data-default-day') ?? globalCfg.defaultDay);
   // data-address-format overrides CrumbWidgetConfig.addressFormat
   config.addressFormat = validAddressFormat(el.getAttribute('data-address-format') ?? globalCfg.addressFormat);
+  // data-cluster-markers overrides CrumbWidgetConfig.clusterMarkers
+  config.clusterMarkers = validBoolean('clusterMarkers', el.getAttribute('data-cluster-markers') ?? globalCfg.clusterMarkers, CONFIG_DEFAULTS.clusterMarkers);
 
   const explicitLanguage = validLanguage(el.getAttribute('data-language') ?? globalCfg.language, SUPPORTED_LANGUAGES);
   const language = explicitLanguage ?? (typeof navigator !== 'undefined' ? navigator.language : 'en');
