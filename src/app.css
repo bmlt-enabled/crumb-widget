@@ -172,6 +172,35 @@
   visibility: visible !important;
 }
 
+/* Host-CSS interop: other themes (e.g. WordPress's Impreza) define
+   `.hidden { display: none !important }`. Our utilities are not !important (they
+   rely on the #crumb-widget scope), so that rule beats `md:block` and the desktop
+   table stays hidden while the header still counts the meetings. Re-assert the
+   responsive display utilities we pair with `.hidden` at (1,2,0) + !important.
+   Breakpoints match Tailwind's defaults (md = 48rem, lg = 64rem). */
+@media (width >= 48rem) {
+  #crumb-widget .hidden.md\:block {
+    display: block !important;
+  }
+  #crumb-widget .hidden.md\:flex {
+    display: flex !important;
+  }
+  #crumb-widget .hidden.md\:table-cell {
+    display: table-cell !important;
+  }
+}
+@media (width >= 64rem) {
+  #crumb-widget .hidden.lg\:block {
+    display: block !important;
+  }
+  #crumb-widget .hidden.lg\:flex {
+    display: flex !important;
+  }
+  #crumb-widget .hidden.lg\:table-cell {
+    display: table-cell !important;
+  }
+}
+
 /* Controls bar */
 #crumb-widget .bmlt-controls {
   background-color: var(--bmlt-background) !important;

@@ -1,5 +1,6 @@
 ## Unreleased
 
+- **Raw `query` no longer needs `switcher=GetSearchResults`** — a `query` / `data-query` with no switcher got a bare "HTTP 422:" from BMLT, because `rawQuery()` sends the string as-is. The widget now prepends `switcher=GetSearchResults` when the query names none, so `[crumb query="meeting_key=location_province&meeting_key_value=Toscana"]` and Crouton `query_string`s carried over through the Crumb plugin work unchanged. A leading `&` or `?` is also stripped. Queries that already set a switcher are sent as before
 - **Fix meeting detail distance ignoring `distanceUnit`** — the detail page always showed miles. It now shows kilometers when `distanceUnit` is `km`, matching the list
 - **Translations** — the "2 selected" filter labels for times and service bodies now have their own keys (`selectedTimes`, `selectedServiceBodies`), so Italian can use "selezionate" there and "selezionati" for days
 

@@ -249,7 +249,10 @@ function applyFormatKeyLock(meetings: ProcessedMeeting[], formatKeys: string[]):
   });
 }
 
-function buildRawQuery(base: string, extras: Record<string, string>): string {
+function buildRawQuery(rawBase: string, extras: Record<string, string>): string {
+  // Crouton query_strings carried over often start with '&' (crouton appended
+  // them to its own query); a leading '?' is common too. Strip either.
+  const base = rawBase.replace(/^[?&]+/, '');
   const existing = new Set(
     base
       .split('&')
@@ -259,7 +262,11 @@ function buildRawQuery(base: string, extras: Record<string, string>): string {
   const additions = Object.entries(extras)
     .filter(([k]) => !existing.has(k))
     .map(([k, v]) => `${k}=${v}`);
-  return additions.length > 0 ? `${base}&${additions.join('&')}` : base;
+  // rawQuery() sends the string verbatim, and BMLT answers a query with no
+  // switcher with a bare HTTP 422. Embedders (and Crouton query_strings carried
+  // over) routinely leave it out, so default it to GetSearchResults.
+  const withSwitcher = existing.has('switcher') ? base : `switcher=GetSearchResults&${base}`;
+  return additions.length > 0 ? `${withSwitcher}&${additions.join('&')}` : withSwitcher;
 }
 
 async function load(serverUrl: string, params: SearchParams, opts: { byId?: boolean } = {}): Promise<void> {

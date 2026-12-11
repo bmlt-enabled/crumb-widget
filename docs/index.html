@@ -2034,7 +2034,7 @@
                   <code>?services</code> are ignored when this is set, so the embedder controls the query end-to-end. Geolocation is forced off because <code>lat_val</code>/<code>long_val</code>/<code
                     >geo_width</code
                   >
-                  can't safely be layered on top of an arbitrary query. <code>page_size</code>, <code>get_used_formats=1</code>, and <code>lang_enum</code> are appended automatically if you don't
+                  can't safely be layered on top of an arbitrary query. <code>switcher=GetSearchResults</code>, <code>page_size</code>, <code>get_used_formats=1</code>, and <code>lang_enum</code> are added automatically if you don't
                   include them, so meetings + formats still arrive in a single round-trip. <br /><em>Example:</em>
                   <code>data-query="meeting_key=location_nation&amp;meeting_key_value[]=USA&amp;meeting_key_value[]=US"</code>
                 </td>
@@ -2372,7 +2372,7 @@
                   <code>data-query</code> attribute (the attribute takes precedence). Use this for filters the structured options can't express — e.g. <code>meeting_key_value[]</code> matching
                   multiple values, or combinations of <code>StartsAfterH</code>/<code>EndsBeforeH</code>. Replaces the default load entirely (<code>serviceBodyIds</code> and the numeric format lock
                   are ignored), and forces <code>geolocation</code> to <code>false</code> — Near Me, typed-location search, and "Search this area" are all disabled because geo params can't safely be
-                  layered on top of an arbitrary query. <code>page_size</code>, <code>get_used_formats=1</code>, and <code>lang_enum</code> are appended automatically if you don't include them.
+                  layered on top of an arbitrary query. <code>switcher=GetSearchResults</code>, <code>page_size</code>, <code>get_used_formats=1</code>, and <code>lang_enum</code> are added automatically if you don't include them.
                   Client-side <code>formats</code> key filtering (see above) still applies after the fetch. <br /><em>Example:</em>
                   <code>query: 'meeting_key=location_nation&amp;meeting_key_value[]=USA'</code>
                 </td>

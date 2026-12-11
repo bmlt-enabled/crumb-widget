@@ -604,6 +604,41 @@ describe('raw query mode', () => {
     expect(sent.match(/(^|&)weekdays=/g)).toHaveLength(1);
   });
 
+  test('prepends switcher=GetSearchResults when the query names no switcher', async () => {
+    config.query = 'meeting_key=location_province&meeting_key_value=Toscana';
+    mockRawQuery.mockResolvedValue({ meetings: [], formats: [] });
+    await loadData('https://example.org/main_server');
+    const sent = mockRawQuery.mock.calls[0]![0] as string;
+    expect(sent.startsWith('switcher=GetSearchResults&meeting_key=location_province&meeting_key_value=Toscana')).toBe(true);
+  });
+
+  test('strips a leading & or ? before adding the switcher', async () => {
+    config.query = '&meeting_key=location_province&meeting_key_value=Toscana';
+    mockRawQuery.mockResolvedValue({ meetings: [], formats: [] });
+    await loadData('https://example.org/main_server');
+    const sent = mockRawQuery.mock.calls[0]![0] as string;
+    expect(sent.startsWith('switcher=GetSearchResults&meeting_key=location_province&')).toBe(true);
+    expect(sent).not.toContain('&&');
+  });
+
+  test('recognizes a switcher behind a leading ?', async () => {
+    config.query = '?switcher=GetSearchResults&weekdays=2';
+    mockRawQuery.mockResolvedValue({ meetings: [], formats: [] });
+    await loadData('https://example.org/main_server');
+    const sent = mockRawQuery.mock.calls[0]![0] as string;
+    expect(sent.match(/switcher=/g)).toHaveLength(1);
+    expect(sent.startsWith('switcher=GetSearchResults&weekdays=2')).toBe(true);
+  });
+
+  test('keeps an embedder-supplied switcher untouched', async () => {
+    config.query = 'switcher=GetSearchResults&weekdays=2';
+    mockRawQuery.mockResolvedValue({ meetings: [], formats: [] });
+    await loadData('https://example.org/main_server');
+    const sent = mockRawQuery.mock.calls[0]![0] as string;
+    expect(sent.match(/(^|&)switcher=/g)).toHaveLength(1);
+    expect(sent.startsWith('switcher=GetSearchResults&weekdays=2')).toBe(true);
+  });
+
   test('appends lang_enum when widget language is a BMLT-supported language', async () => {
     setLanguage('es');
     config.query = 'weekdays=2';
