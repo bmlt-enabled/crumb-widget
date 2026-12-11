@@ -57,6 +57,8 @@ export const ruTranslations = {
   getDirections: 'Маршрут',
   onlineMeetingSection: 'Онлайн-собрание',
   joinMeeting: 'Присоединиться',
+  copyLink: 'Копировать ссылку',
+  linkCopied: 'Ссылка скопирована',
   meetingFormats: 'Форматы собрания',
   meetingInformation: 'Информация о собрании',
   notes: 'Заметки',

@@ -107,7 +107,26 @@
     destroyResizeObserver = observeMapResize(mapEl, () => leafletMap?.invalidateSize());
   });
 
+  // Copy-link button next to "Join": lets people pass an online meeting's link on
+  // without opening it. Hidden when the Clipboard API is unavailable (non-secure
+  // contexts, old browsers).
+  const canCopyLink = typeof navigator !== 'undefined' && typeof navigator.clipboard?.writeText === 'function';
+  let linkCopied = $state(false);
+  let linkCopiedTimer: ReturnType<typeof setTimeout> | undefined;
+
+  async function copyLink(link: string) {
+    try {
+      await navigator.clipboard.writeText(link);
+    } catch {
+      return;
+    }
+    linkCopied = true;
+    clearTimeout(linkCopiedTimer);
+    linkCopiedTimer = setTimeout(() => (linkCopied = false), 2000);
+  }
+
   onDestroy(() => {
+    clearTimeout(linkCopiedTimer);
     destroyResizeObserver?.();
     bodyObserver?.disconnect();
     darkMq?.removeEventListener('change', updateTiles);
@@ -245,15 +264,29 @@
             {#if meeting.virtual_meeting_link}
               {@const safeLink = normalizeVirtualLink(meeting.virtual_meeting_link)}
               {#if safeLink}
-                <a
-                  href={safeLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="bmlt-btn-primary flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-base font-medium text-white transition-all hover:brightness-90"
-                >
-                  <Icon name="video" class="h-4 w-4" />
-                  {getConferenceProvider(safeLink) ?? $t.joinMeeting}
-                </a>
+                <div class="flex w-full gap-2">
+                  <a
+                    href={safeLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="bmlt-btn-primary flex min-w-0 flex-1 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-base font-medium text-white transition-all hover:brightness-90"
+                  >
+                    <Icon name="video" class="h-4 w-4" />
+                    {getConferenceProvider(safeLink) ?? $t.joinMeeting}
+                  </a>
+                  {#if canCopyLink}
+                    <button
+                      type="button"
+                      onclick={() => copyLink(safeLink)}
+                      aria-label={linkCopied ? $t.linkCopied : $t.copyLink}
+                      title={linkCopied ? $t.linkCopied : $t.copyLink}
+                      class="bmlt-btn-secondary flex shrink-0 items-center justify-center rounded-lg border px-3 py-2.5 transition-colors"
+                    >
+                      <Icon name={linkCopied ? 'check' : 'copy'} class="h-5 w-5" />
+                    </button>
+                  {/if}
+                </div>
+                <span class="sr-only" role="status">{linkCopied ? $t.linkCopied : ''}</span>
               {/if}
             {/if}
             {#if meeting.virtual_meeting_additional_info}

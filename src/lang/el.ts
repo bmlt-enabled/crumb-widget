@@ -57,6 +57,8 @@ export const elTranslations = {
   getDirections: 'Οδηγίες',
   onlineMeetingSection: 'Διαδικτυακή συνάντηση',
   joinMeeting: 'Συμμετοχή στη συνάντηση',
+  copyLink: 'Αντιγραφή συνδέσμου',
+  linkCopied: 'Ο σύνδεσμος αντιγράφηκε',
   meetingFormats: 'Μορφές συνάντησης',
   meetingInformation: 'Πληροφορίες συνάντησης',
   notes: 'Σημειώσεις',

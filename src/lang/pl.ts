@@ -57,6 +57,8 @@ export const plTranslations = {
   getDirections: 'Wskazówki dojazdu',
   onlineMeetingSection: 'Mityng online',
   joinMeeting: 'Dołącz do mityngu',
+  copyLink: 'Kopiuj link',
+  linkCopied: 'Skopiowano link',
   meetingFormats: 'Formaty mityngu',
   meetingInformation: 'Informacje o mityngu',
   notes: 'Notatki',

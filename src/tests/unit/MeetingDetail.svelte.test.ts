@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import '@testing-library/jest-dom/vitest';
-import { render, screen, waitFor } from '@testing-library/svelte';
+import { render, screen, waitFor, fireEvent } from '@testing-library/svelte';
 import MeetingDetail from '@components/MeetingDetail.svelte';
 import type { ProcessedMeeting, Format } from '@/types/index';
 import { config } from '@stores/config.svelte';
@@ -212,6 +212,46 @@ describe('MeetingDetail — virtual meeting', () => {
       props: { meeting: makeMeeting({ venue_type: 2, isInPerson: false, isVirtual: true, latitude: 0, longitude: 0, virtual_meeting_link: 'https://zoom.us/j/123456' }) }
     });
     expect(screen.getByText('Zoom')).toBeInTheDocument();
+  });
+
+  test('copy-link button copies the normalized link and confirms', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    try {
+      render(MeetingDetail, {
+        props: { meeting: makeMeeting({ venue_type: 2, isInPerson: false, isVirtual: true, latitude: 0, longitude: 0, virtual_meeting_link: 'https://zoom.us/j/123456' }) }
+      });
+      const btn = screen.getByRole('button', { name: 'Copy link' });
+      await fireEvent.click(btn);
+      expect(writeText).toHaveBeenCalledWith('https://zoom.us/j/123456');
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Link copied' })).toBeInTheDocument());
+      expect(screen.getByRole('status')).toHaveTextContent('Link copied');
+    } finally {
+      Reflect.deleteProperty(navigator, 'clipboard');
+    }
+  });
+
+  test('copy-link button is hidden when the Clipboard API is unavailable', () => {
+    Reflect.deleteProperty(navigator, 'clipboard');
+    render(MeetingDetail, {
+      props: { meeting: makeMeeting({ venue_type: 2, isInPerson: false, isVirtual: true, latitude: 0, longitude: 0, virtual_meeting_link: 'https://zoom.us/j/123456' }) }
+    });
+    expect(screen.queryByRole('button', { name: 'Copy link' })).not.toBeInTheDocument();
+  });
+
+  test('does not confirm when the clipboard write fails', async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error('denied'));
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    try {
+      render(MeetingDetail, {
+        props: { meeting: makeMeeting({ venue_type: 2, isInPerson: false, isVirtual: true, latitude: 0, longitude: 0, virtual_meeting_link: 'https://zoom.us/j/123456' }) }
+      });
+      await fireEvent.click(screen.getByRole('button', { name: 'Copy link' }));
+      expect(writeText).toHaveBeenCalled();
+      expect(screen.queryByRole('button', { name: 'Link copied' })).not.toBeInTheDocument();
+    } finally {
+      Reflect.deleteProperty(navigator, 'clipboard');
+    }
   });
 
   test('shows generic join label for unknown provider', () => {

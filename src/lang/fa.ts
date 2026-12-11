@@ -57,6 +57,8 @@ export const faTranslations = {
   getDirections: 'مسیریابی',
   onlineMeetingSection: 'جلسهٔ آنلاین',
   joinMeeting: 'پیوستن به جلسه',
+  copyLink: 'کپی پیوند',
+  linkCopied: 'پیوند کپی شد',
   meetingFormats: 'قالب‌های جلسه',
   meetingInformation: 'اطلاعات جلسه',
   notes: 'یادداشت‌ها',

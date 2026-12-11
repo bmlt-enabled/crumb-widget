@@ -57,6 +57,8 @@ export const daTranslations = {
   getDirections: 'Vejvisning',
   onlineMeetingSection: 'Online møde',
   joinMeeting: 'Deltag i mødet',
+  copyLink: 'Kopiér link',
+  linkCopied: 'Link kopieret',
   meetingFormats: 'Mødeformater',
   meetingInformation: 'Mødeinformation',
   notes: 'Noter',

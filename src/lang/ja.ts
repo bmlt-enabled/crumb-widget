@@ -57,6 +57,8 @@ export const jaTranslations = {
   getDirections: '道順を取得',
   onlineMeetingSection: 'オンラインミーティング',
   joinMeeting: 'ミーティングに参加',
+  copyLink: 'リンクをコピー',
+  linkCopied: 'リンクをコピーしました',
   meetingFormats: 'ミーティング形式',
   meetingInformation: 'ミーティング情報',
   notes: 'メモ',

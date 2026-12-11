@@ -57,6 +57,8 @@ export const esTranslations = {
   getDirections: 'Cómo llegar',
   onlineMeetingSection: 'Reunión en línea',
   joinMeeting: 'Unirse a la reunión',
+  copyLink: 'Copiar enlace',
+  linkCopied: 'Enlace copiado',
   meetingFormats: 'Formatos de reunión',
   meetingInformation: 'Información de la reunión',
   notes: 'Notas',

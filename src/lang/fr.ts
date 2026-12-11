@@ -57,6 +57,8 @@ export const frTranslations = {
   getDirections: 'Itinéraire',
   onlineMeetingSection: 'Réunion en ligne',
   joinMeeting: 'Rejoindre la réunion',
+  copyLink: 'Copier le lien',
+  linkCopied: 'Lien copié',
   meetingFormats: 'Formats de réunion',
   meetingInformation: 'Informations sur la réunion',
   notes: 'Notes',

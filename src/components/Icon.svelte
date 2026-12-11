@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  export type IconName = 'map-pin' | 'map-pin-outline' | 'video' | 'chevron-down' | 'chevron-left' | 'search' | 'alert' | 'no-results' | 'filter' | 'map' | 'check' | 'x' | 'lock' | 'edit';
+  export type IconName = 'map-pin' | 'map-pin-outline' | 'video' | 'chevron-down' | 'chevron-left' | 'search' | 'alert' | 'no-results' | 'filter' | 'map' | 'check' | 'x' | 'lock' | 'edit' | 'copy';
 </script>
 
 <script lang="ts">
@@ -62,5 +62,8 @@
       stroke-width={strokeWidth}
       d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zM19.5 7.125L16.875 4.5"
     />
+  {:else if name === 'copy'}
+    <rect x="9" y="9" width="11" height="11" rx="2" stroke-linecap="round" stroke-linejoin="round" stroke-width={strokeWidth} />
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width={strokeWidth} d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1" />
   {/if}
 </svg>
