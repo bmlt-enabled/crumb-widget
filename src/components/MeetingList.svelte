@@ -45,7 +45,7 @@
   const inProgressMeetings = $derived(meetings.filter((m) => isInProgress(m, nowOffset)));
   const otherMeetings = $derived(meetings.filter((m) => !isInProgress(m, nowOffset)));
 
-  let inProgressOpen = $state(false);
+  let inProgressOpen = $state(config.inProgressOpen ?? false);
 
   // When the user prints, force the in-progress group open so collapsed rows
   // don't silently vanish from the printout. Restore after printing.
@@ -98,7 +98,7 @@
 {/snippet}
 
 {#snippet inlineFormatBadge(meeting: ProcessedMeeting)}
-  {@const labels = inlineFormatList(meeting)}
+  {const labels = $derived(inlineFormatList(meeting))}
   {#if labels}<span class="bmlt-inline-formats ml-2 text-sm font-normal text-gray-500">{labels}</span>{/if}
 {/snippet}
 
@@ -108,13 +108,13 @@
       <div class="w-24 shrink-0 overflow-hidden text-sm text-gray-600">
         <div class="whitespace-nowrap">{meeting.formattedTime}</div>
         <div>{$t.weekdays[meeting.weekday_tinyint - 1]}</div>
-        {#if showDistance}{@const d = meetingDistanceLabel(meeting)}{#if d}<div class="text-xs text-gray-400">{d}</div>{/if}{/if}
+        {#if showDistance}{const d = $derived(meetingDistanceLabel(meeting))}{#if d}<div class="text-xs text-gray-400">{d}</div>{/if}{/if}
       </div>
     {/if}
     <div class="min-w-0 flex-1">
       {#if cols.has('name')}
         <p class="bmlt-link text-lg font-semibold {inProgress ? '' : 'text-blue-600'}">{meeting.meeting_name}{@render inlineFormatBadge(meeting)}</p>
-        {#if config.showFormats}{@const fmts = formatList(meeting)}{#if fmts}<p class="mt-0.5 text-xs text-gray-500">{fmts}</p>{/if}{/if}
+        {#if config.showFormats}{const fmts = $derived(formatList(meeting))}{#if fmts}<p class="mt-0.5 text-xs text-gray-500">{fmts}</p>{/if}{/if}
       {/if}
       {#if cols.has('location') && meeting.location_text}
         <p class="mt-0.5 text-base text-gray-600">{meeting.location_text}</p>
@@ -152,7 +152,7 @@
     {#if cols.has('name')}
       <td class="px-4 py-4">
         <span class="bmlt-link font-medium {inProgress ? '' : 'text-blue-600'}">{meeting.meeting_name}{@render inlineFormatBadge(meeting)}</span>
-        {#if config.showFormats}{@const fmts = formatList(meeting)}{#if fmts}<p class="mt-0.5 text-xs text-gray-500">{fmts}</p>{/if}{/if}
+        {#if config.showFormats}{const fmts = $derived(formatList(meeting))}{#if fmts}<p class="mt-0.5 text-xs text-gray-500">{fmts}</p>{/if}{/if}
         {#if meeting.comments}
           <p class="mt-0.5 max-w-xs truncate text-xs text-gray-500">{meeting.comments}</p>
         {/if}
@@ -184,7 +184,7 @@
 {/snippet}
 
 {#snippet inProgressBanner(role: 'mobile' | 'desktop')}
-  {@const label = `${inProgressMeetings.length} ${inProgressMeetings.length === 1 ? $t.meeting : $t.meetings} ${$t.inProgress}`}
+  {const label = $derived(`${inProgressMeetings.length} ${inProgressMeetings.length === 1 ? $t.meeting : $t.meetings} ${$t.inProgress}`)}
   {#if role === 'mobile'}
     <button type="button" class="bmlt-in-progress-banner flex w-full items-center justify-between px-4 py-5 text-start text-sm font-semibold" onclick={() => (inProgressOpen = !inProgressOpen)}>
       <span>{label}</span>

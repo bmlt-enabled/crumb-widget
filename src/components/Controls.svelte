@@ -625,8 +625,8 @@
                 <div class="px-3 pt-2 pb-0.5 text-xs font-semibold tracking-wide text-gray-400 uppercase">{section.label}</div>
               {/if}
               {#each section.formats as fmt (fmt.id)}
-                {@const isLocked = lockedFormatIds.has(fmt.id)}
-                {@const isChecked = isLocked || uiState.filters.formatIds.includes(fmt.id)}
+                {const isLocked = $derived(lockedFormatIds.has(fmt.id))}
+                {const isChecked = $derived(isLocked || uiState.filters.formatIds.includes(fmt.id))}
                 <button
                   onclick={() => {
                     if (!isLocked) toggleArrayFilter('formatIds', fmt.id);

@@ -215,7 +215,7 @@
             {/if}
           </div>
           {#if meeting.resolvedFormats.length > 0}
-            {@const sortedFormats = sortFormats(meeting.resolvedFormats)}
+            {const sortedFormats = $derived(sortFormats(meeting.resolvedFormats))}
             <div class="mt-1.5 flex flex-wrap gap-1">
               {#each sortedFormats as fmt (fmt.id)}
                 <button
@@ -230,7 +230,7 @@
                 </button>
               {/each}
               {#if activeFmtId}
-                {@const activeFmt = meeting.resolvedFormats.find((f) => f.id === activeFmtId)}
+                {const activeFmt = $derived(meeting.resolvedFormats.find((f) => f.id === activeFmtId))}
                 {#if activeFmt?.description_string}
                   <p class="w-full text-sm text-gray-500 sm:hidden">{activeFmt.description_string}</p>
                 {/if}
@@ -248,7 +248,7 @@
               {/if}
               <p class="text-base text-gray-700">{meeting.formattedAddress}</p>
               {#if uiState.geoActive && meeting.distance_in_miles != null && Number(meeting.distance_in_miles) > 0}
-                {@const distMiles = Number(meeting.distance_in_miles)}
+                {const distMiles = $derived(Number(meeting.distance_in_miles))}
                 <p class="mt-1 text-sm text-gray-400">{(config.distanceUnit === 'km' ? milesToKm(distMiles) : distMiles).toFixed(1)} {$t[config.distanceUnit]} {$t.away}</p>
               {/if}
               {#if meeting.location_info}
@@ -262,7 +262,7 @@
         {#if meeting.isVirtual && (meeting.virtual_meeting_link || meeting.virtual_meeting_additional_info)}
           <div class="px-4 py-4">
             {#if meeting.virtual_meeting_link}
-              {@const safeLink = normalizeVirtualLink(meeting.virtual_meeting_link)}
+              {const safeLink = $derived(normalizeVirtualLink(meeting.virtual_meeting_link))}
               {#if safeLink}
                 <div class="flex w-full gap-2">
                   <a
@@ -345,7 +345,7 @@
         {@render updateButton(updateLink)}
       {:else if serviceBodyFormUrl}
         {#await serviceBodyFormUrl then formUrl}
-          {@const href = formUrl ? buildServiceBodyUpdateUrl(formUrl, meeting, isAggregatorServer(config.serverUrl)) : null}
+          {const href = $derived(formUrl ? buildServiceBodyUpdateUrl(formUrl, meeting, isAggregatorServer(config.serverUrl)) : null)}
           {#if href}
             {@render updateButton(href)}
           {/if}

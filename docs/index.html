@@ -2167,8 +2167,14 @@
                 <td>data-now-offset</td>
                 <td><span class="badge badge-optional" data-i18n="badge.optional">Optional</span></td>
                 <td data-i18n-html="attributes.nowOffset">
-                  Minutes of grace period before a meeting is considered past. Meetings that started within the last <code>nowOffset</code> minutes still appear at the top; older ones roll to the end
-                  of the list. Takes precedence over <code>CrumbWidgetConfig.nowOffset</code>. Default: <code>10</code>. Set to <code>0</code> to roll over immediately.
+                  Minutes of grace period before a meeting is considered past. Meetings that started within the last <code>nowOffset</code> minutes still appear at the top; older ones roll to the end of the list. Takes precedence over <code>CrumbWidgetConfig.nowOffset</code>. Default: <code>10</code>. Set to <code>0</code> to roll over immediately. Set to <code>duration</code> to keep each meeting in progress until it ends, going by its own duration (10 minutes if it has none).
+                </td>
+              </tr>
+              <tr>
+                <td>data-in-progress-open</td>
+                <td><span class="badge badge-optional" data-i18n="badge.optional">Optional</span></td>
+                <td data-i18n-html="attributes.inProgressOpen">
+                  Start with the "in progress" group at the top of the list expanded. Takes precedence over <code>CrumbWidgetConfig.inProgressOpen</code>. Default: <code>false</code>. <br /><em>Values:</em> <code>true</code>, <code>false</code>, <code>1</code>, or <code>0</code>
                 </td>
               </tr>
             </tbody>
@@ -2300,11 +2306,16 @@
               </tr>
               <tr>
                 <td>nowOffset</td>
-                <td><code>number</code></td>
+                <td><code>number | 'duration'</code></td>
                 <td data-i18n-html="globalConfig.row.nowOffset">
-                  Minutes of grace period before a meeting is considered past. Meetings that started within the last
-                  <code>nowOffset</code> minutes still appear at the top of the list; older meetings on today's weekday roll over to the end of the list (as if they occur next week). Default:
-                  <code>10</code>. Set to <code>0</code> to roll over immediately once a meeting's start time has passed.
+                  Minutes of grace period before a meeting is considered past. Meetings that started within the last <code>nowOffset</code> minutes still appear at the top of the list; older meetings on today's weekday roll over to the end of the list (as if they occur next week). Equivalent to <code>data-now-offset</code> (the attribute takes precedence). Default: <code>10</code>. Set to <code>0</code> to roll over immediately once a meeting's start time has passed. Set to <code>'duration'</code> to keep each meeting in progress until it ends, going by its own duration (10 minutes if it has none).
+                </td>
+              </tr>
+              <tr>
+                <td>inProgressOpen</td>
+                <td><code>boolean</code></td>
+                <td data-i18n-html="globalConfig.row.inProgressOpen">
+                  Start with the "in progress" group at the top of the list expanded. Equivalent to <code>data-in-progress-open</code> (the attribute takes precedence). Default: <code>false</code>.
                 </td>
               </tr>
               <tr>
@@ -2417,7 +2428,8 @@
     columns: ['time', 'distance', 'name', 'location', 'address', 'service_body'],
     geolocation: false,        // Near Me + typed location search (defaults true on the unconstrained aggregator)
     geolocationRadius: -50,    // negative = BMLT auto-radius (~50 meetings); positive = fixed miles/km
-    nowOffset: 10,             // minutes before a meeting is considered past and rolls to end
+    nowOffset: 10,             // minutes before a meeting is considered past and rolls to end; 'duration' = when it ends
+    inProgressOpen: false,     // start with the "in progress" group expanded
     hideHeader: false,         // hide the "Meeting Finder" title bar
     showFormats: false,        // show comma-separated format codes under each meeting name
     darkMode: 'auto',          // 'auto' | true | false
@@ -3504,10 +3516,18 @@ mountCrumbWidget(document.getElementById('my-widget'), {
             </tr>
             <tr>
               <td><code>nowOffset</code></td>
-              <td><code>number</code></td>
+              <td><code>number | 'duration'</code></td>
               <td data-i18n="yesNo.no">No</td>
               <td data-i18n-html="npmPackage.row.nowOffset">
-                Minutes of grace period before a meeting is considered past. Defaults to <code>10</code>; set to <code>0</code> to roll over immediately.
+                Minutes of grace period before a meeting is considered past. Defaults to <code>10</code>; set to <code>0</code> to roll over immediately. Set to <code>'duration'</code> to keep each meeting in progress until it ends, going by its own duration (10 minutes if it has none).
+              </td>
+            </tr>
+            <tr>
+              <td><code>inProgressOpen</code></td>
+              <td><code>boolean</code></td>
+              <td data-i18n="yesNo.no">No</td>
+              <td data-i18n-html="npmPackage.row.inProgressOpen">
+                Start with the "in progress" group at the top of the list expanded. Defaults to <code>false</code>.
               </td>
             </tr>
             <tr>

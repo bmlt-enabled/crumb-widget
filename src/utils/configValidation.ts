@@ -1,4 +1,4 @@
-import type { Column, ViewType } from '@/types';
+import type { Column, NowOffset, ViewType } from '@/types';
 import { ADDRESS_TOKENS } from '@utils/format';
 
 const PREFIX = '[crumb-widget]';
@@ -39,6 +39,13 @@ export function validNonNegative(field: string, value: unknown, fallback: number
   if (value == null) return fallback;
   if (isNonNegative(value)) return value;
   warn(field, value, 'a non-negative number', fallback);
+  return fallback;
+}
+
+export function validNowOffset(value: unknown, fallback: NowOffset): NowOffset {
+  if (value == null) return fallback;
+  if (value === 'duration' || isNonNegative(value)) return value;
+  warn('nowOffset', value, "a non-negative number or 'duration'", fallback);
   return fallback;
 }
 

@@ -303,6 +303,34 @@ describe('initConfig', () => {
       expect(config.height).toBeUndefined();
     });
 
+    test('nowOffset defaults to 10, and falls back to it when invalid', () => {
+      initConfig(makeElement());
+      expect(config.nowOffset).toBe(10);
+      initConfig(makeElement({ 'data-now-offset': 'forever' }));
+      expect(config.nowOffset).toBe(10);
+      expect(warnSpy).toHaveBeenCalled();
+    });
+
+    test("nowOffset accepts 'duration' from the attribute or CrumbWidgetConfig", () => {
+      initConfig(makeElement({ 'data-now-offset': 'duration' }));
+      expect(config.nowOffset).toBe('duration');
+      window.CrumbWidgetConfig = { nowOffset: 'duration' };
+      initConfig(makeElement());
+      expect(config.nowOffset).toBe('duration');
+      initConfig(makeElement({ 'data-now-offset': '20' }));
+      expect(config.nowOffset).toBe(20);
+    });
+
+    test('inProgressOpen defaults to false; data-in-progress-open overrides CrumbWidgetConfig', () => {
+      initConfig(makeElement());
+      expect(config.inProgressOpen).toBe(false);
+      window.CrumbWidgetConfig = { inProgressOpen: true };
+      initConfig(makeElement());
+      expect(config.inProgressOpen).toBe(true);
+      initConfig(makeElement({ 'data-in-progress-open': '0' }));
+      expect(config.inProgressOpen).toBe(false);
+    });
+
     test('data-now-offset sets nowOffset', () => {
       initConfig(makeElement({ 'data-now-offset': '15' }));
       expect(config.nowOffset).toBe(15);

@@ -1,6 +1,6 @@
 {
   "name": "crumb-widget",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "Embeddable NA meeting finder widget for BMLT root servers, with list and map views, filtering, geolocation, and i18n",
   "keywords": [
     "bmlt",
@@ -60,7 +60,7 @@
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-svelte": "^3.17.1",
     "globals": "^17.6.0",
-    "jsdom": "^30.0.1",
+    "jsdom": "^31.3.0",
     "prettier": "^3.8.3",
     "prettier-plugin-svelte": "^4.0.1",
     "prettier-plugin-tailwindcss": "^0.8.0",

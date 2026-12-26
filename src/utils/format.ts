@@ -1,5 +1,5 @@
 import { VENUE_TYPE } from '@/types/index';
-import type { Meeting, ProcessedMeeting, FilterState, Format } from '@/types/index';
+import type { Meeting, ProcessedMeeting, FilterState, Format, NowOffset } from '@/types/index';
 
 // C (Closed) and O (Open) are pinned to the front so the open/closed status
 // is the first thing read; everything else sorts alphabetically by key_string.
@@ -117,41 +117,57 @@ export function formatShortAddress(meeting: Meeting): string {
   return parts.join(', ') || meeting.location_text || '';
 }
 
-export function isInProgress(meeting: { weekday_tinyint: number; start_time: string }, nowOffsetMinutes: number = 10): boolean {
-  const now = new Date();
-  const today = now.getDay() + 1; // BMLT: 1=Sun…7=Sat
-  if (meeting.weekday_tinyint !== today) return false;
-  const [hStr = '', mStr = ''] = meeting.start_time.split(':');
-  const meetingMinutes = parseInt(hStr, 10) * 60 + parseInt(mStr, 10);
-  const nowMinutes = now.getHours() * 60 + now.getMinutes();
-  return meetingMinutes < nowMinutes && meetingMinutes >= nowMinutes - nowOffsetMinutes;
+type ScheduledMeeting = { weekday_tinyint: number; start_time: string; duration_time?: string };
+
+const MINUTES_PER_DAY = 24 * 60;
+const MINUTES_PER_WEEK = 7 * MINUTES_PER_DAY;
+export const DEFAULT_NOW_OFFSET = 10;
+
+function toMinutes(time: string | undefined): number {
+  const [h = NaN, m = NaN] = (time ?? '').split(':').map(Number);
+  return h * 60 + m;
 }
 
-export function sortMeetings<T extends { weekday_tinyint: number; start_time: string }>(meetings: T[], nowOffsetMinutes: number = 10): T[] {
+/**
+ * With a numeric `nowOffset`, true for that many minutes after a meeting starts: a grace
+ * period, however long the meeting lasts, that stops at midnight. With `'duration'`, true
+ * until the meeting ends, including past midnight; a meeting with no usable duration gets
+ * the default grace period.
+ */
+export function isInProgress(meeting: ScheduledMeeting, nowOffset: NowOffset = DEFAULT_NOW_OFFSET): boolean {
+  const now = new Date();
+  const today = now.getDay() + 1; // BMLT: 1=Sun…7=Sat
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const minutesSinceStart = (today - meeting.weekday_tinyint) * MINUTES_PER_DAY + nowMinutes - toMinutes(meeting.start_time);
+
+  if (nowOffset !== 'duration') {
+    return meeting.weekday_tinyint === today && minutesSinceStart > 0 && minutesSinceStart <= nowOffset;
+  }
+
+  const elapsed = (minutesSinceStart + MINUTES_PER_WEEK) % MINUTES_PER_WEEK; // wraps Saturday into Sunday
+  if (!(elapsed > 0)) return false;
+  const duration = toMinutes(meeting.duration_time);
+  return duration > 0 ? elapsed < duration : elapsed <= DEFAULT_NOW_OFFSET;
+}
+
+export function sortMeetings<T extends ScheduledMeeting>(meetings: T[], nowOffset: NowOffset = DEFAULT_NOW_OFFSET): T[] {
   // Rotate so today's weekday sorts first; BMLT weekday_tinyint is 1=Sun…7=Sat
-  // Meetings that started more than nowOffsetMinutes ago today are pushed to the end.
+  // Today's meetings that have started and are no longer in progress are pushed to the end.
   const now = new Date();
   const today = now.getDay() + 1; // 1–7 matching BMLT
-  const cutoffMinutes = now.getHours() * 60 + now.getMinutes() - nowOffsetMinutes;
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
 
-  const effectiveOffset = (day: number, startTime: string) => {
-    const dayOffset = (day - today + 7) % 7;
-    if (dayOffset === 0) {
-      const [hStr = '', mStr = ''] = startTime.split(':');
-      const meetingMinutes = parseInt(hStr, 10) * 60 + parseInt(mStr, 10);
-      if (meetingMinutes < cutoffMinutes) {
-        return 7; // push past meetings to end of the week cycle
-      }
-    }
+  const effectiveOffset = (meeting: T) => {
+    const dayOffset = (meeting.weekday_tinyint - today + 7) % 7;
+    if (isInProgress(meeting, nowOffset)) return dayOffset === 0 ? 0 : -1; // -1: started yesterday, still on after midnight
+    if (dayOffset === 0 && toMinutes(meeting.start_time) < nowMinutes) return 7; // push past meetings to end of the week cycle
     return dayOffset;
   };
 
-  return [...meetings].sort((a, b) => {
-    const offA = effectiveOffset(a.weekday_tinyint, a.start_time);
-    const offB = effectiveOffset(b.weekday_tinyint, b.start_time);
-    if (offA !== offB) return offA - offB;
-    return a.start_time.localeCompare(b.start_time);
-  });
+  return meetings
+    .map((meeting) => ({ meeting, offset: effectiveOffset(meeting) }))
+    .sort((a, b) => a.offset - b.offset || a.meeting.start_time.localeCompare(b.meeting.start_time))
+    .map(({ meeting }) => meeting);
 }
 
 type Platform = 'web' | 'ios' | 'android';

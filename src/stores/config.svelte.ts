@@ -1,8 +1,8 @@
-import type { AppConfig, Column } from '@/types';
+import type { AppConfig, Column, NowOffset } from '@/types';
 import { setHashMode } from '@bmlt-enabled/svelte-spa-router';
 import { initLocalization, SUPPORTED_LANGUAGES } from './localization';
 import { detectDistanceUnit } from '@utils/constants';
-import { isAggregatorServer } from '@utils/format';
+import { DEFAULT_NOW_OFFSET, isAggregatorServer } from '@utils/format';
 import {
   parseFormatIds,
   parseFormatKeys,
@@ -18,7 +18,7 @@ import {
   validGeolocationOnLoad,
   validHeight,
   validLanguage,
-  validNonNegative,
+  validNowOffset,
   validQuery,
   validRadius,
   validServerUrl,
@@ -38,7 +38,8 @@ export const CONFIG_DEFAULTS = {
   geolocationRadius: -50,
   distanceOptions: [5, 10, 15, 25, 50, 100],
   distanceUnit: 'mi',
-  nowOffset: 10,
+  nowOffset: DEFAULT_NOW_OFFSET as NowOffset,
+  inProgressOpen: false,
   hideHeader: false,
   showFormats: false,
   inlineFormats: [] as string[],
@@ -152,7 +153,9 @@ export function initConfig(el: HTMLElement): void {
   config.height = validHeight(heightAttr != null ? parseFloat(heightAttr) : globalCfg.height);
   config.darkMode = validDarkMode(el.getAttribute('data-dark-mode') ?? globalCfg.darkMode, CONFIG_DEFAULTS.darkMode);
   const nowOffsetAttr = el.getAttribute('data-now-offset');
-  config.nowOffset = validNonNegative('nowOffset', nowOffsetAttr != null ? parseFloat(nowOffsetAttr) : globalCfg.nowOffset, CONFIG_DEFAULTS.nowOffset);
+  const nowOffsetAttrValue = nowOffsetAttr === 'duration' ? nowOffsetAttr : parseFloat(nowOffsetAttr ?? '');
+  config.nowOffset = validNowOffset(nowOffsetAttr != null ? nowOffsetAttrValue : globalCfg.nowOffset, CONFIG_DEFAULTS.nowOffset);
+  config.inProgressOpen = validBoolean('inProgressOpen', el.getAttribute('data-in-progress-open') ?? globalCfg.inProgressOpen, CONFIG_DEFAULTS.inProgressOpen);
   config.hideHeader = validBoolean('hideHeader', el.getAttribute('data-hide-header') ?? globalCfg.hideHeader, CONFIG_DEFAULTS.hideHeader);
   // data-show-formats overrides CrumbWidgetConfig.showFormats
   config.showFormats = validBoolean('showFormats', el.getAttribute('data-show-formats') ?? globalCfg.showFormats, CONFIG_DEFAULTS.showFormats);

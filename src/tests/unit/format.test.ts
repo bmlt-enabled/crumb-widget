@@ -226,6 +226,28 @@ describe('sortMeetings', () => {
     ];
     expect(sortMeetings(meetings, 0).map((m) => m.id_bigint)).toEqual(['sat-18:30', 'sun', 'sat-18:29']);
   });
+
+  test("'duration': meetings roll over when they end", () => {
+    vi.setSystemTime(new Date(2024, 0, 6, 12, 17)); // Sat at 12:17
+    const meetings = [
+      makeMeeting({ id_bigint: 'over', weekday_tinyint: 7, start_time: '11:00:00', duration_time: '01:00:00' }),
+      makeMeeting({ id_bigint: 'on', weekday_tinyint: 7, start_time: '11:00:00', duration_time: '01:30:00' }),
+      makeMeeting({ id_bigint: 'marathon', weekday_tinyint: 7, start_time: '07:30:00', duration_time: '17:00:00' }),
+      makeMeeting({ id_bigint: 'later', weekday_tinyint: 7, start_time: '16:00:00' }),
+      makeMeeting({ id_bigint: 'sun', weekday_tinyint: 1, start_time: '10:00:00' })
+    ];
+    expect(sortMeetings(meetings, 'duration').map((m) => m.id_bigint)).toEqual(['marathon', 'on', 'later', 'sun', 'over']);
+  });
+
+  test("'duration': a meeting still on after midnight comes first", () => {
+    vi.setSystemTime(new Date(2024, 0, 7, 0, 15)); // Sun at 00:15
+    const meetings = [
+      makeMeeting({ id_bigint: 'sun', weekday_tinyint: 1, start_time: '10:00:00' }),
+      makeMeeting({ id_bigint: 'sat-over', weekday_tinyint: 7, start_time: '23:00:00', duration_time: '01:00:00' }),
+      makeMeeting({ id_bigint: 'sat-on', weekday_tinyint: 7, start_time: '23:00:00', duration_time: '01:30:00' })
+    ];
+    expect(sortMeetings(meetings, 'duration').map((m) => m.id_bigint)).toEqual(['sat-on', 'sun', 'sat-over']);
+  });
 });
 
 describe('isInProgress', () => {
@@ -271,6 +293,36 @@ describe('isInProgress', () => {
     // With offset=0, cutoff === nowMinutes, so meetingMinutes must be >= nowMinutes — only future/exact
     // A meeting at 19:14 started before now and is not within offset=0
     expect(isInProgress({ weekday_tinyint: 7, start_time: '19:14:00' }, 0)).toBe(false);
+  });
+
+  test('a numeric nowOffset ignores the duration and stops at midnight', () => {
+    vi.setSystemTime(new Date(2024, 0, 6, 11, 20)); // Sat
+    expect(isInProgress({ weekday_tinyint: 7, start_time: '11:00:00', duration_time: '01:30:00' })).toBe(false);
+    expect(isInProgress({ weekday_tinyint: 7, start_time: '11:00:00', duration_time: '00:15:00' }, 30)).toBe(true);
+    vi.setSystemTime(new Date(2024, 0, 7, 0, 5)); // Sun
+    expect(isInProgress({ weekday_tinyint: 7, start_time: '23:58:00', duration_time: '01:30:00' }, 30)).toBe(false);
+  });
+
+  test.each([
+    ['01:00:00', 11, 0, false],
+    ['01:00:00', 11, 59, true],
+    ['01:00:00', 12, 0, false],
+    ['01:30:00', 12, 29, true],
+    ['01:30:00', 12, 30, false],
+    ['', 11, 10, true],
+    ['', 11, 11, false],
+    ['00:00:00', 11, 11, false]
+  ])('\'duration\': an 11:00 meeting lasting "%s" at %i:%i → %s', (duration_time, h, m, expected) => {
+    vi.setSystemTime(new Date(2024, 0, 6, h, m)); // Sat
+    expect(isInProgress({ weekday_tinyint: 7, start_time: '11:00:00', duration_time }, 'duration')).toBe(expected);
+  });
+
+  test("'duration' runs past midnight, also from Saturday into Sunday", () => {
+    const meeting = { weekday_tinyint: 7, start_time: '23:00:00', duration_time: '01:30:00' };
+    vi.setSystemTime(new Date(2024, 0, 7, 0, 29)); // Sun
+    expect(isInProgress(meeting, 'duration')).toBe(true);
+    vi.setSystemTime(new Date(2024, 0, 7, 0, 30));
+    expect(isInProgress(meeting, 'duration')).toBe(false);
   });
 
   test('consistent with sortMeetings — in-progress meetings are not rolled to end', () => {

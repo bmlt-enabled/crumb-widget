@@ -124,8 +124,10 @@
                           when omitted (US/UK/Liberia/Myanmar → 'mi', else 'km').
         height            Number (px) — fixed widget height.
         darkMode          'auto' | true | false — auto follows the OS.
-        nowOffset         Number (minutes) — meetings starting within this
-                          window count as "happening now". Defaults to 10.
+        nowOffset         Number (minutes) | 'duration' — how long a meeting
+                          counts as in progress after it starts. 'duration'
+                          means until it ends. Defaults to 10.
+        inProgressOpen    Boolean — start with the in-progress group expanded.
         hideHeader        Boolean — suppress the widget header.
         formats           String[] — format key strings (e.g. ['O', 'BT']) to
                           lock the widget to. Client-side filter after fetch.

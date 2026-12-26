@@ -68,8 +68,10 @@ export interface AppConfig {
   height?: number;
   /** Dark-mode strategy: `'auto'` follows the OS, `true`/`false` forces. */
   darkMode?: 'auto' | true | false;
-  /** Offset in minutes added to the current time for "happening now" logic. */
-  nowOffset?: number;
+  /** Minutes a meeting counts as in progress after it starts, or `'duration'` for until it ends. */
+  nowOffset?: NowOffset;
+  /** Start with the in-progress group expanded. */
+  inProgressOpen?: boolean;
   /** Hide the header bar at the top of the widget. */
   hideHeader?: boolean;
   /** Show a comma-separated list of format codes (`key_string`) beneath each meeting name in the list/cards. */
@@ -172,6 +174,9 @@ export const VENUE_TYPE = {
 /** Available view modes for the widget. */
 export type ViewType = 'list' | 'map' | 'both';
 
+/** Grace period in minutes, or `'duration'` to go by each meeting's own length. */
+export type NowOffset = number | 'duration';
+
 /** Available columns for the meeting list table. */
 export type Column = 'time' | 'distance' | 'name' | 'location' | 'address' | 'service_body' | 'formats';
 
@@ -255,11 +260,15 @@ export interface CrumbWidgetConfig {
    */
   darkMode?: 'auto' | true | false;
   /**
-   * Offset in minutes added to the current time when computing "happening now"
-   * highlighting. Defaults to `10` — meetings starting in the next 10 minutes
-   * are flagged as starting soon.
+   * How long a meeting counts as in progress after it starts, before it moves to
+   * the end of the list:
+   * - a number — a grace period in minutes, however long the meeting lasts (default `10`)
+   * - `'duration'` — until the meeting ends, including past midnight (10 minutes
+   *   when it has no duration)
    */
-  nowOffset?: number;
+  nowOffset?: NowOffset;
+  /** Start with the in-progress group at the top of the list expanded. Defaults to `false`. */
+  inProgressOpen?: boolean;
   /** Hide the header bar at the top of the widget. */
   hideHeader?: boolean;
   /**

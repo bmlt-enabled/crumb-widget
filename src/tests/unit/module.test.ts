@@ -51,6 +51,15 @@ describe('mountCrumbWidget', () => {
     expect(config.hideHeader).toBe(true);
   });
 
+  test('nowOffset and inProgressOpen default, and flow through', () => {
+    mountCrumbWidget(el, { serverUrl: 'https://bmlt.example.org/main_server/' });
+    expect(config.nowOffset).toBe(10);
+    expect(config.inProgressOpen).toBe(false);
+    mountCrumbWidget(el, { serverUrl: 'https://bmlt.example.org/main_server/', nowOffset: 'duration', inProgressOpen: true });
+    expect(config.nowOffset).toBe('duration');
+    expect(config.inProgressOpen).toBe(true);
+  });
+
   test('defaultDay flows through', () => {
     mountCrumbWidget(el, { serverUrl: 'https://bmlt.example.org/main_server/', defaultDay: 'today' });
     expect(config.defaultDay).toBe('today');

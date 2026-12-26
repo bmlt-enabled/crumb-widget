@@ -43,7 +43,7 @@ import {
   validGeolocationOnLoad,
   validHeight,
   validLanguage,
-  validNonNegative,
+  validNowOffset,
   validQuery,
   validRadius,
   validUpdateUrl,
@@ -139,7 +139,8 @@ export function mountCrumbWidget(el: HTMLElement, options: MountOptions): void {
   config.distanceOptions = validDistanceOptions(options.distanceOptions, CONFIG_DEFAULTS.distanceOptions);
   config.height = validHeight(options.height);
   config.darkMode = validDarkMode(options.darkMode, CONFIG_DEFAULTS.darkMode);
-  config.nowOffset = validNonNegative('nowOffset', options.nowOffset, CONFIG_DEFAULTS.nowOffset);
+  config.nowOffset = validNowOffset(options.nowOffset, CONFIG_DEFAULTS.nowOffset);
+  config.inProgressOpen = validBoolean('inProgressOpen', options.inProgressOpen, CONFIG_DEFAULTS.inProgressOpen);
   config.hideHeader = validBoolean('hideHeader', options.hideHeader, CONFIG_DEFAULTS.hideHeader);
   config.showFormats = validBoolean('showFormats', options.showFormats, CONFIG_DEFAULTS.showFormats);
   config.updateUrl = validUpdateUrl(options.updateUrl);

@@ -53,6 +53,7 @@ beforeEach(() => {
   vi.useFakeTimers({ now: new Date('2026-04-08T12:00:00') });
   config.columns = ['time', 'distance', 'name', 'location', 'address'];
   config.nowOffset = 10;
+  config.inProgressOpen = false;
   config.distanceUnit = 'mi';
   config.showFormats = false;
   config.inlineFormats = [];
@@ -203,6 +204,30 @@ describe('MeetingList — in-progress banner', () => {
     expect(screen.getAllByText('Upcoming Group')[0]).toBeInTheDocument();
     // In-progress hidden until expanded
     expect(screen.queryAllByText('In Progress Group')).toHaveLength(0);
+  });
+
+  test("nowOffset='duration' keeps a meeting in progress until it ends", () => {
+    config.nowOffset = 'duration';
+    const meeting = makeMeeting({ weekday_tinyint: 2, start_time: '19:00:00', duration_time: '01:30:00' });
+    vi.setSystemTime(new Date(2024, 0, 8, 20, 29));
+    const { unmount } = render(MeetingList, { props: { meetings: [meeting] } });
+    expect(screen.getAllByText(/1\s+meeting\s+in progress/i).length).toBeGreaterThan(0);
+    unmount();
+
+    vi.setSystemTime(new Date(2024, 0, 8, 20, 30));
+    render(MeetingList, { props: { meetings: [meeting] } });
+    expect(screen.queryByText(/in progress/i)).not.toBeInTheDocument();
+  });
+
+  test('inProgressOpen starts the group expanded, and it can still be collapsed', async () => {
+    config.inProgressOpen = true;
+    vi.setSystemTime(new Date(2024, 0, 8, 19, 5));
+    const meeting = makeMeeting({ weekday_tinyint: 2, start_time: '19:00:00', meeting_name: 'Open Group' });
+    render(MeetingList, { props: { meetings: [meeting] } });
+    expect(screen.getAllByText('Open Group').length).toBeGreaterThan(0);
+
+    await fireEvent.click(screen.getAllByText(/in progress/i)[0]!.closest('button')!);
+    expect(screen.queryAllByText('Open Group')).toHaveLength(0);
   });
 
   test('respects nowOffset=0 — meeting just started is not in progress', () => {
