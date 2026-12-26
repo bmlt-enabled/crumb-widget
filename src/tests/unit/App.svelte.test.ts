@@ -972,3 +972,24 @@ describe('virtual finder mode', () => {
     await waitFor(() => expect(loadVirtualData).toHaveBeenCalledWith('https://test.example.org/main_server', [], 4));
   });
 });
+
+describe('App — ?view= URL parameter', () => {
+  afterEach(() => {
+    window.history.replaceState(null, '', '/');
+  });
+
+  test.each([
+    // Host CMSs use ?view= for their own routing, e.g. Joomla's ?option=com_content&view=article
+    ['?option=com_content&view=article&id=1', 'both', 'both'],
+    ['?view=featured', 'map', 'map'],
+    ['?view=', 'both', 'both'],
+    ['', 'both', 'both'],
+    ['?view=list', 'both', 'list'],
+    ['?view=map', 'list', 'map'],
+    ['?view=both', 'list', 'both']
+  ] as const)('%s with configured view %s shows %s', (search, configured, expected) => {
+    window.history.replaceState(null, '', `/${search}`);
+    render(App, { props: { config: { ...baseConfig, view: configured } } });
+    expect(uiState.view).toBe(expected);
+  });
+});

@@ -132,7 +132,10 @@
   // The full-experience load: the whole result set (and geolocation, if configured),
   // or the virtual finder's current day. Kicked off once — see the effect below.
   function startFullLoad(): void {
-    const viewParam = new URLSearchParams(window.location.search).get('view'); // 'list' | 'map' | 'auto' | null
+    // Host pages can use ?view= for their own routing (e.g. Joomla's ?view=article), so
+    // a value that isn't ours counts as absent and the configured view applies.
+    const rawViewParam = new URLSearchParams(window.location.search).get('view');
+    const viewParam = ['list', 'map', 'both', 'auto'].includes(rawViewParam ?? '') ? rawViewParam : null;
 
     // Virtual finder mode loads virtual+hybrid meetings one day at a time
     // (default: today) and never geolocates — short-circuit before geo/view logic.

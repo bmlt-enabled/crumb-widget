@@ -1,3 +1,7 @@
+## Unreleased
+
+- **Fix `?view=` from the host page overriding the configured view** — Joomla uses `?view=` for its own pages (e.g. `?option=com_content&view=article`), which made the widget ignore `view` / `data-view` and open as a list. Values other than `list`, `map`, `both`, and `auto` are now ignored
+
 ## 1.7.1 (December 26, 2026)
 
 - **`nowOffset: 'duration'`** — new value for `nowOffset` / `data-now-offset` that keeps each meeting "in progress" until it ends, going by its `duration_time`, also past midnight. A meeting with no duration gets 10 minutes. The default is still a 10-minute grace period, and numbers work as before. Based on work by NA Italia
