@@ -78,7 +78,7 @@
   },
   "dependencies": {
     "@bmlt-enabled/svelte-spa-router": "^5.2.2",
-    "bmlt-query-client": "^1.6.0"
+    "bmlt-query-client": "^1.7.1"
   },
   "peerDependencies": {
     "leaflet": "^1.9.4"

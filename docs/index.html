@@ -2578,8 +2578,8 @@
           <em>Search location</em>. In location mode, typing a city, postal code, or address (e.g. <code>Edgartown, MA</code> or <code>02539</code>) and pressing Enter resolves the place via
           OpenStreetMap Nominatim and reloads meetings near the resulting coordinates. The radius used is the last Near Me choice if any, otherwise <code>geolocationRadius</code>. Geocoding traffic
           goes to <code>nominatim.openstreetmap.org</code> directly — no API key is required, but consumers should respect
-          <a href="https://operations.osmfoundation.org/policies/nominatim/">Nominatim's usage policy</a> (max one request per second, requests must include a User-Agent identifying your application —
-          <code>bmlt-query-client</code> sets one by default).
+          <a href="https://operations.osmfoundation.org/policies/nominatim/">Nominatim's usage policy</a> (max one request per second, requests must include a Referer or User-Agent identifying your
+          application — browsers send your site's address as the Referer by default).
         </p>
         <div class="demo">
           <div class="demo-header">HTML</div>
