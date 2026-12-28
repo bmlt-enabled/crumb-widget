@@ -127,6 +127,7 @@
     uiState.userLocation = { lat: result.lat, lng: result.lng };
     uiState.geoActive = true;
     uiState.geoRadius = config.geolocationRadius > 0 ? config.geolocationRadius : 0;
+    uiState.nearMeRadius = 0;
   }
 
   // The full-experience load: the whole result set (and geolocation, if configured),

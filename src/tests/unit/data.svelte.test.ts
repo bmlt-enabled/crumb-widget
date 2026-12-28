@@ -564,6 +564,13 @@ describe('loadDataByAddress', () => {
       expect(result).not.toBeNull();
     });
 
+    test('shows the translated message when the place is not found', async () => {
+      setLanguage('de');
+      mockGeocode.mockRejectedValue(noMatch);
+      expect(await loadDataByAddress('https://example.org/main_server', 'Atlantis')).toBeNull();
+      expect(dataState.error).toBe('Ort nicht gefunden');
+    });
+
     test('does not search again after an error other than no match', async () => {
       mockGeocode.mockRejectedValueOnce(new Error('Rate limit exceeded'));
       expect(await loadDataByAddress('https://aggregator.bmltenabled.org/main_server', 'Berlin')).toBeNull();

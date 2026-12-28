@@ -993,3 +993,87 @@ describe('App — ?view= URL parameter', () => {
     expect(uiState.view).toBe(expected);
   });
 });
+
+describe('location search bar', () => {
+  const initial = { geolocationRadius: config.geolocationRadius, distanceUnit: config.distanceUnit };
+  const place = { lat: 52.52, lng: 13.4, displayName: 'Berlin' };
+
+  // Like the real one, set `loading`, which takes the controls off the page
+  function mockAddressSearch(result: typeof place | null, error: string | null = null) {
+    vi.mocked(loadDataByAddress).mockImplementationOnce(async () => {
+      dataState.loading = true;
+      dataState.error = null;
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      dataState.error = error;
+      dataState.loading = false;
+      return result;
+    });
+  }
+
+  async function search(query: string) {
+    const input = screen.getByPlaceholderText('City, zip, or address...');
+    await fireEvent.input(input, { target: { value: query } });
+    await fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() => expect(screen.queryByPlaceholderText('City, zip, or address...')).not.toBeInTheDocument());
+    return screen.findByPlaceholderText('City, zip, or address...');
+  }
+
+  beforeEach(async () => {
+    config.geolocation = true;
+    uiState.locationSearch.mode = 'location';
+    uiState.locationSearch.query = '';
+    uiState.locationSearch.error = '';
+    dataState.meetings = [makeMeeting()];
+    render(App, { props: { config: baseConfig } });
+    await screen.findByPlaceholderText('City, zip, or address...');
+  });
+
+  afterEach(() => {
+    config.geolocation = false;
+    uiState.locationSearch.mode = 'filter';
+    uiState.geoActive = false;
+    uiState.userLocation = undefined;
+    uiState.geoRadius = 0;
+    uiState.nearMeRadius = 0;
+    config.geolocationRadius = initial.geolocationRadius;
+    config.distanceUnit = initial.distanceUnit;
+  });
+
+  test('keeps its text and mode after a search', async () => {
+    mockAddressSearch(place);
+    expect(await search('Berlin')).toHaveValue('Berlin');
+    await waitFor(() => expect(uiState.userLocation).toEqual({ lat: 52.52, lng: 13.4 }));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  test('keeps the chosen distance, and loads enough to widen it later', async () => {
+    config.geolocationRadius = 75;
+    uiState.nearMeRadius = 25;
+    mockAddressSearch(place);
+    await search('Berlin');
+    expect(vi.mocked(loadDataByAddress)).toHaveBeenLastCalledWith(config.serverUrl, 'Berlin', 75);
+    expect(await screen.findByText(/Near Me\s*·\s*25\s*mi/)).toBeInTheDocument();
+    expect(uiState.geoRadius).toBe(25);
+  });
+
+  test('in auto-radius mode, loads just the chosen distance, in miles', async () => {
+    config.geolocationRadius = -50;
+    config.distanceUnit = 'km';
+    uiState.nearMeRadius = 40;
+    mockAddressSearch(place);
+    await search('Berlin');
+    const miles = vi.mocked(loadDataByAddress).mock.lastCall![2];
+    expect(miles).toBeCloseTo(24.85, 1);
+    await waitFor(() => expect(uiState.geoRadius).toBe(miles));
+  });
+
+  test('says when the place is not found, until the text changes', async () => {
+    mockAddressSearch(null, "Couldn't find that location");
+    const input = await search('Atlantis');
+    expect(input).toHaveValue('Atlantis');
+    expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't find that location");
+    expect(dataState.error).toBeNull();
+    await fireEvent.input(screen.getByPlaceholderText('City, zip, or address...'), { target: { value: 'Atlanta' } });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+});

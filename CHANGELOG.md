@@ -1,6 +1,7 @@
-## Unreleased
+## 1.7.2 (December 28, 2026)
 
 - **Fix address search outside the US** — the typed-location search (without a Geo API key) only found US places: "Berlin, Germany" gave "No results found" and "Berlin" went to New Hampshire. It now searches worldwide, preferring the area the server's meetings cover, so a bare postcode finds the local one. On the aggregator, or when that area isn't available, it tries the visitor's likely country first (from the site's domain, then the browser language), then the rest of the world
+- **Fix the location search bar losing its state** — searching for a place that couldn't be found put the old list back with no message, and every search emptied the box and switched it back to "Filter meetings". The bar now keeps its text and mode, and says when a place isn't found, in the visitor's language. The distance picked under Near Me is kept too, and widening it after a location search no longer misses meetings
 - **Finnish format names** — Finnish widgets now ask the server for Finnish format names
 - **Upgrade `bmlt-query-client` to `^1.7.1`** — failed requests show the server's explanation instead of a bare "HTTP 422:", stalled downloads now time out, and an address with no match fails right away instead of after about 7 seconds. Firefox and Safari no longer make an extra CORS preflight request before each server request
 - **Fix `?view=` from the host page overriding the configured view** — Joomla uses `?view=` for its own pages (e.g. `?option=com_content&view=article`), which made the widget ignore `view` / `data-view` and open as a list. Values other than `list`, `map`, `both`, and `auto` are now ignored

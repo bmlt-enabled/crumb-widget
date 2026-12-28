@@ -15,7 +15,12 @@ export const uiState = $state<{
   geoActive: boolean;
   userLocation: { lat: number; lng: number } | undefined;
   geoRadius: number;
+  // The distance picked in the Near Me menu, in config.distanceUnit. 0 = none picked.
+  nearMeRadius: number;
   virtualDay: number;
+  // The search bar's location mode. Kept here, like nearMeRadius, because the controls are taken off the
+  // page while meetings load, which would lose anything stored in the component.
+  locationSearch: { mode: 'filter' | 'location'; query: string; error: string };
 }>({
   view: 'list',
   filters: {
@@ -29,7 +34,9 @@ export const uiState = $state<{
   geoActive: false,
   userLocation: undefined,
   geoRadius: 0,
-  virtualDay: todayWeekday()
+  nearMeRadius: 0,
+  virtualDay: todayWeekday(),
+  locationSearch: { mode: 'filter', query: '', error: '' }
 });
 
 export function setView(view: ViewType): void {

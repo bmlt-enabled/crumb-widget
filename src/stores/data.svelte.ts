@@ -460,6 +460,10 @@ function getSearchArea(client: BmltClient, serverUrl: string): Promise<Viewbox |
   return pending;
 }
 
+function isNoMatch(err: unknown): boolean {
+  return (err as { type?: string } | null)?.type === BmltErrorType.GEOCODING_ERROR;
+}
+
 // Geocode with Nominatim, preferring the area the server covers. Without a useful area,
 // look in the visitor's likely country first and then worldwide: Nominatim treats a
 // country as a hard limit, so on its own it would hide places everywhere else.
@@ -473,7 +477,7 @@ async function geocodeNearServer(client: BmltClient, serverUrl: string, address:
       return await client.geocodeAddress(address, { countryCode });
     } catch (err) {
       // Only "no match" is worth asking again; a timeout or rate limit is not
-      if ((err as { type?: string } | null)?.type !== BmltErrorType.GEOCODING_ERROR) throw err;
+      if (!isNoMatch(err)) throw err;
     }
   }
   return client.geocodeAddress(address);
@@ -527,7 +531,7 @@ export async function loadDataByAddress(serverUrl: string, address: string, geoW
     displayName = result.display_name;
   } catch (err) {
     if (request === activeRequest) {
-      dataState.error = err instanceof Error ? err.message : get(t).locationNotFound;
+      dataState.error = err instanceof Error && !isNoMatch(err) ? err.message : get(t).locationNotFound;
       dataState.loading = false;
     }
     return null;
