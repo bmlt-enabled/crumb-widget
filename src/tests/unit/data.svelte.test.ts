@@ -6,6 +6,7 @@ import type { Meeting, Format } from '@/types';
 
 vi.mock('bmlt-query-client', () => ({
   BmltClient: vi.fn(),
+  BmltErrorType: { GEOCODING_ERROR: 'GeocodingError' },
   Language: {
     DANISH: 'da',
     GERMAN: 'de',
@@ -13,6 +14,7 @@ vi.mock('bmlt-query-client', () => ({
     ENGLISH: 'en',
     SPANISH: 'es',
     PERSIAN: 'fa',
+    FINNISH: 'fi',
     FRENCH: 'fr',
     ITALIAN: 'it',
     POLISH: 'pl',
@@ -56,6 +58,8 @@ let mockSearch: ReturnType<typeof vi.fn>;
 let mockGeocode: ReturnType<typeof vi.fn>;
 let mockRawQuery: ReturnType<typeof vi.fn>;
 let mockGetServiceBodies: ReturnType<typeof vi.fn>;
+let mockGetCoverageArea: ReturnType<typeof vi.fn>;
+const NEW_ENGLAND = { nw_corner_longitude: -73.5, nw_corner_latitude: 47.5, se_corner_longitude: -67, se_corner_latitude: 41 };
 
 beforeEach(() => {
   dataState.meetings = [];
@@ -72,6 +76,7 @@ beforeEach(() => {
   mockGeocode = vi.fn();
   mockRawQuery = vi.fn();
   mockGetServiceBodies = vi.fn().mockResolvedValue([]);
+  mockGetCoverageArea = vi.fn().mockResolvedValue(NEW_ENGLAND);
   // Vitest requires `class` keyword when mocking a constructor with `new`
   vi.mocked(BmltClient).mockImplementation(
     class {
@@ -79,6 +84,7 @@ beforeEach(() => {
       geocodeAddress = mockGeocode;
       rawQuery = mockRawQuery;
       getServiceBodies = mockGetServiceBodies;
+      getCoverageArea = mockGetCoverageArea;
     } as unknown as typeof BmltClient
   );
 });
@@ -388,6 +394,13 @@ describe('lang_enum handling', () => {
     expect(mockSearch).toHaveBeenCalledWith(expect.objectContaining({ lang_enum: 'el' }));
   });
 
+  test('passes lang_enum for Finnish', async () => {
+    setLanguage('fi');
+    mockSearch.mockResolvedValue({ meetings: [], formats: [] });
+    await loadData('https://example.org/main_server');
+    expect(mockSearch).toHaveBeenCalledWith(expect.objectContaining({ lang_enum: 'fi' }));
+  });
+
   test('omits lang_enum for Japanese (not supported by BMLT)', async () => {
     setLanguage('ja');
     mockSearch.mockResolvedValue({ meetings: [], formats: [] });
@@ -508,7 +521,7 @@ describe('loadDataByAddress', () => {
     mockGeocode.mockResolvedValue(fakeGeocode);
     mockSearch.mockResolvedValue({ meetings: [rawMeeting()], formats: [] });
     const result = await loadDataByAddress('https://example.org/main_server', 'Edgartown, MA', 25);
-    expect(mockGeocode).toHaveBeenCalledWith('Edgartown, MA');
+    expect(mockGeocode).toHaveBeenCalledWith('Edgartown, MA', { viewbox: [-74, 40.5, -66.5, 48] });
     expect(mockSearch).toHaveBeenCalledWith(expect.objectContaining({ lat_val: 41.387, long_val: -70.514, geo_width: 25 }));
     expect(result).toEqual({ lat: 41.387, lng: -70.514, displayName: 'Edgartown, MA, USA' });
   });
@@ -517,7 +530,53 @@ describe('loadDataByAddress', () => {
     mockGeocode.mockResolvedValue(fakeGeocode);
     mockSearch.mockResolvedValue({ meetings: [], formats: [] });
     await loadDataByAddress('https://example.org/main_server', '  02539  ', 10);
-    expect(mockGeocode).toHaveBeenCalledWith('02539');
+    expect(mockGeocode).toHaveBeenCalledWith('02539', expect.anything());
+  });
+
+  describe('search hints', () => {
+    const noMatch = Object.assign(new Error('No results found'), { type: 'GeocodingError' });
+
+    beforeEach(() => {
+      mockGeocode.mockResolvedValue(fakeGeocode);
+      mockSearch.mockResolvedValue({ meetings: [], formats: [] });
+    });
+
+    test('looks up the server area once per server', async () => {
+      await loadDataByAddress('https://once.example.org/main_server', 'A');
+      await loadDataByAddress('https://once.example.org/main_server', 'B');
+      expect(mockGetCoverageArea).toHaveBeenCalledTimes(1);
+      expect(mockGeocode).toHaveBeenCalledTimes(2);
+    });
+
+    test('falls back to the country when the area lookup fails, and retries it next time', async () => {
+      mockGetCoverageArea.mockRejectedValueOnce(new Error('HTTP 500'));
+      await loadDataByAddress('https://flaky.example.org/main_server', 'A');
+      expect(mockGeocode).toHaveBeenLastCalledWith('A', { countryCode: 'us' });
+      await loadDataByAddress('https://flaky.example.org/main_server', 'A');
+      expect(mockGeocode).toHaveBeenLastCalledWith('A', { viewbox: expect.any(Array) });
+    });
+
+    test('on the aggregator, searches the likely country and then worldwide', async () => {
+      mockGeocode.mockRejectedValueOnce(noMatch);
+      const result = await loadDataByAddress('https://aggregator.bmltenabled.org/main_server', 'Berlin, Germany');
+      expect(mockGetCoverageArea).not.toHaveBeenCalled();
+      expect(mockGeocode.mock.calls).toEqual([['Berlin, Germany', { countryCode: 'us' }], ['Berlin, Germany']]);
+      expect(result).not.toBeNull();
+    });
+
+    test('shows the translated message when the place is not found', async () => {
+      setLanguage('de');
+      mockGeocode.mockRejectedValue(noMatch);
+      expect(await loadDataByAddress('https://example.org/main_server', 'Atlantis')).toBeNull();
+      expect(dataState.error).toBe('Ort nicht gefunden');
+    });
+
+    test('does not search again after an error other than no match', async () => {
+      mockGeocode.mockRejectedValueOnce(new Error('Rate limit exceeded'));
+      expect(await loadDataByAddress('https://aggregator.bmltenabled.org/main_server', 'Berlin')).toBeNull();
+      expect(mockGeocode).toHaveBeenCalledTimes(1);
+      expect(dataState.error).toBe('Rate limit exceeded');
+    });
   });
 
   test('returns null and skips search when address is blank', async () => {

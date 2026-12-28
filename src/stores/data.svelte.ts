@@ -1,12 +1,14 @@
 import { get } from 'svelte/store';
 import { SvelteMap } from 'svelte/reactivity';
-import { BmltClient, Language, VenueType, Weekday } from 'bmlt-query-client';
+import { BmltClient, BmltErrorType, Language, VenueType, Weekday } from 'bmlt-query-client';
 import type { Meeting, Format, MeetingsWithFormats } from 'bmlt-query-client';
 import { VENUE_TYPE } from '@/types';
 import type { ProcessedMeeting } from '@/types';
-import { formatTime, formatAddress, getTimeOfDay, sortMeetings, normalizeVirtualLink } from '@utils/format';
+import { formatTime, formatAddress, getTimeOfDay, isAggregatorServer, sortMeetings, normalizeVirtualLink } from '@utils/format';
 import { geocodeViaGeoApi } from '@utils/geocode';
 import type { GeocodeResult } from '@utils/geocode';
+import { coverageViewbox, likelyCountry } from '@utils/searchArea';
+import type { Viewbox } from '@utils/searchArea';
 import { toViewerSchedule, viewerTimeZone } from '@utils/timezone';
 import { config } from '@stores/config.svelte';
 import { getLanguage, t } from '@stores/localization';
@@ -436,6 +438,51 @@ export interface GeocodedLocation {
   displayName: string;
 }
 
+// The area each server covers, looked up on its first address search. A failed lookup
+// resolves to undefined and is not cached, so a later search can retry.
+// eslint-disable-next-line svelte/prefer-svelte-reactivity -- plain lookup cache, never rendered directly
+const searchAreaCache = new Map<string, Promise<Viewbox | undefined>>();
+
+function getSearchArea(client: BmltClient, serverUrl: string): Promise<Viewbox | undefined> {
+  // The aggregator covers the whole world, so its area is no help
+  if (isAggregatorServer(serverUrl)) return Promise.resolve(undefined);
+  const cached = searchAreaCache.get(serverUrl);
+  if (cached) return cached;
+  const pending = (async () => {
+    try {
+      return coverageViewbox(await client.getCoverageArea());
+    } catch {
+      searchAreaCache.delete(serverUrl);
+      return undefined;
+    }
+  })();
+  searchAreaCache.set(serverUrl, pending);
+  return pending;
+}
+
+function isNoMatch(err: unknown): boolean {
+  return (err as { type?: string } | null)?.type === BmltErrorType.GEOCODING_ERROR;
+}
+
+// Geocode with Nominatim, preferring the area the server covers. Without a useful area,
+// look in the visitor's likely country first and then worldwide: Nominatim treats a
+// country as a hard limit, so on its own it would hide places everywhere else.
+async function geocodeNearServer(client: BmltClient, serverUrl: string, address: string): Promise<GeocodeResult> {
+  const viewbox = await getSearchArea(client, serverUrl);
+  if (viewbox) return client.geocodeAddress(address, { viewbox });
+
+  const countryCode = likelyCountry(window.location.hostname, navigator.language);
+  if (countryCode) {
+    try {
+      return await client.geocodeAddress(address, { countryCode });
+    } catch (err) {
+      // Only "no match" is worth asking again; a timeout or rate limit is not
+      if (!isNoMatch(err)) throw err;
+    }
+  }
+  return client.geocodeAddress(address);
+}
+
 export async function loadDataByAddress(serverUrl: string, address: string, geoWidth: number = 10): Promise<GeocodedLocation | null> {
   if (!serverUrl) {
     dataState.error = get(t).errorNoServer;
@@ -471,7 +518,7 @@ export async function loadDataByAddress(serverUrl: string, address: string, geoW
       }
     } else {
       const client = new BmltClient({ serverURL: serverUrl });
-      result = await client.geocodeAddress(trimmed);
+      result = await geocodeNearServer(client, serverUrl, trimmed);
     }
     if (!result) {
       if (request === activeRequest) {
@@ -484,7 +531,7 @@ export async function loadDataByAddress(serverUrl: string, address: string, geoW
     displayName = result.display_name;
   } catch (err) {
     if (request === activeRequest) {
-      dataState.error = err instanceof Error ? err.message : get(t).locationNotFound;
+      dataState.error = err instanceof Error && !isNoMatch(err) ? err.message : get(t).locationNotFound;
       dataState.loading = false;
     }
     return null;

@@ -65,3 +65,32 @@ test.describe('Geolocation — Near Me', () => {
     await expect(page.getByText(/Location|Unable to get/i).first()).toBeVisible({ timeout: 5000 });
   });
 });
+
+test.describe('Location search', () => {
+  test('keeps its text, mode, and distance, and says when a place is not found', async ({ page, context }) => {
+    await page.route('https://nominatim.openstreetmap.org/**', (route) => {
+      const found = new URL(route.request().url()).searchParams.get('q') === 'Anytown';
+      return route.fulfill({ json: found ? [{ lat: '34.05', lon: '-118.24', display_name: 'Anytown' }] : [] });
+    });
+    await loadWidget(page);
+
+    await context.grantPermissions(['geolocation']);
+    await context.setGeolocation({ latitude: 34.05, longitude: -118.24 });
+    await page.getByText('Anywhere', { exact: true }).click();
+    await page.getByRole('button', { name: /^25\s+mi$/ }).click();
+
+    await page.getByRole('button', { name: 'Filter meetings' }).click();
+    await page.getByRole('button', { name: 'Search location' }).click();
+    const input = page.getByPlaceholder('City, zip, or address...');
+    await input.fill('Atlantis');
+    await input.press('Enter');
+    await expect(page.getByRole('alert')).toHaveText("Couldn't find that location", { timeout: 10000 });
+    await expect(input).toHaveValue('Atlantis');
+
+    await input.fill('Anytown');
+    await input.press('Enter');
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(page.getByText(/Near Me\s*·\s*25\s*mi/)).toBeVisible({ timeout: 10000 });
+    await expect(input).toHaveValue('Anytown');
+  });
+});
